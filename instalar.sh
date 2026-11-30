@@ -58,8 +58,8 @@ pintar() {
     printf '\033[H\n\n'
     echo -e "${PAD}${SL8}╭─[${led}${SL8}]──[ ${B}${PNK}⎚-⎚ Graff ${SL8}// ${CYN}INSTALLER${SL8} ]──╮${X}"
     echo -e "${PAD}${SL8}│                                           │${X}"
-    echo -e "${PAD}${SL8}│    ${B}${PUR}◈  ${WHT}I N S T A L A D O R   ${FOS}G R A F F  ${PUR}◈${SL8}    │${X}"
-    echo -e "${PAD}${SL8}│        ${AMB}PYTHON LAUNCHER // v1.2${SL8}            │${X}"
+    echo -e "${PAD}${SL8}│    ${B}${PUR}◈  ${WHT}I N S T A L A D O R   ${FOS}T E R M U X  ${PUR}◈${SL8}    │${X}"
+    echo -e "${PAD}${SL8}│        ${AMB}PANEL PYTHON // v1.2${SL8}            │${X}"
     echo -e "${PAD}${SL8}│                                           │${X}"
     echo -e "${PAD}${SL8}├─[ ${B}${CYN}PROGRESO DE INSTALACIÓN${SL8} ]───────────────┤${X}"
     echo -e "${PAD}${SL8}│                                           │${X}"
@@ -138,7 +138,7 @@ sleep 0.9
 printf '\033[H\033[J\n\n'
 echo -e "${PAD}${SL8}╭─[${B}${RED}● ${WHT}● ${RED}●${SL8}]──[ ${B}${PNK}⎚-⎚ Graff ${SL8}// ${CYN}SYSTEM CORE${SL8} ]─╮${X}"
 echo -e "${PAD}${SL8}│                                           │${X}"
-echo -e "${PAD}${SL8}│     ${B}${FOS}◈  I N S T A L A C I Ó N   O K  ◈${SL8}     │${X}"
+echo -e "${PAD}${SL8}│     ${B}${FOS}◈  I N S T A L A C I Ó N   O K :)  ◈${SL8}     │${X}"
 echo -e "${PAD}${SL8}│         ${AMB}PYTHON LAUNCHER // v1.2${SL8}           │${X}"
 echo -e "${PAD}${SL8}│                                           │${X}"
 echo -e "${PAD}${SL8}├─[ ${B}${CYN}ATAJOS ACTIVADOS EN AUTOMÁTICO${SL8} ]────────┤${X}"
