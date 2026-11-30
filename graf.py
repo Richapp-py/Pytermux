@@ -1,4 +1,4 @@
-"""Gestor de scripts Python para PC y Termux — Python Launcher v1.2.
+"""Gestor de scripts Python para PC y Termux — GRAFF // PY-ENGINE v1.2.
 
 Uso: graf            (abre el menú)
      graff           (alias alternativo)
@@ -43,7 +43,7 @@ LEDS = [
     f"{SL8}○ ○ ○{X}",
 ]
 
-GIRO = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+GIRO = "|/-\\"
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 DEPENDENCIAS = [
@@ -110,13 +110,13 @@ def sep(titulo: str = "") -> str:
 
 def barra(pct: int, ancho: int = 20) -> str:
     llenos = min(ancho, max(0, pct * ancho // 100))
-    return f"{PUR}[{B}{FOS}{'━' * llenos}{X}{SL8}{'┄' * (ancho - llenos)}{PUR}]{X}"
+    return f"{PUR}[{B}{FOS}{'█' * llenos}{X}{SL8}{'░' * (ancho - llenos)}{PUR}]{X}"
 
 
 def cabecera(frame: int = 2) -> list[str]:
     led = LEDS[frame % len(LEDS)]
     return [
-        f"{SL8}╭─[{led}{SL8}]──[ {B}{PNK}⎚-⎚ Graff {SL8}// {CYN}SYSTEM CORE{SL8} ]─╮{X}",
+        f"{SL8}┌─[{led}{SL8}]──[ {B}{PNK}>> GRAFF {SL8}// {CYN}PY-ENGINE {SL8}]───┐{X}",
         marco(),
     ]
 
@@ -189,8 +189,8 @@ def menu(aviso: str = "") -> None:
             reloj = datetime.datetime.now().strftime("%H:%M:%S")
             lineas = cabecera(frame)
             lineas += [
-                marco(f"{B}{PUR}◈  {WHT}P A N E L   {FOS}D E   {WHT}C O N T R O L  {PUR}◈{X}", 4),
-                marco(f"{AMB}PYTHON LAUNCHER v1.2 {SL8}│ {CYN}{reloj}{X}", 6),
+                marco(f"{B}{PUR}*  {WHT}P A N E L   {FOS}D E   {WHT}C O N T R O L  {PUR}*{X}", 4),
+                marco(f"{AMB}PY-ENGINE v1.2 {SL8}│ {CYN}{reloj}{X}", 9),
                 marco(),
                 sep("DIRECTORIOS DE TRABAJO"),
                 marco(),
@@ -206,14 +206,14 @@ def menu(aviso: str = "") -> None:
                 marco(),
                 sep("SISTEMA Y MANTENIMIENTO"),
                 marco(),
-                marco(f"{CYN}[{WHT}09{CYN}]{X} {WHT}Auditar e instalar librerías{X}", 2),
+                marco(f"{CYN}[{WHT}09{CYN}]{X} {WHT}Auditar e instalar librerias{X}", 2),
                 marco(f"{RED}[{WHT}00{RED}]{X} {SL8}Salir a terminal{X}", 2),
                 marco(),
-                f"{SL8}╰{'─' * DENTRO}╯{X}",
-                f" {B}{FOS}❯ {WHT}Opción {PUR}[{WHT}{rango_txt} / 9 / 0{PUR}]{WHT}: {B}{FOS}{buffer}{PNK}█{X}" + " " * (8 - len(buffer)),
+                f"{SL8}└{'─' * DENTRO}┘{X}",
+                f" {B}{FOS}❯ {WHT}Opcion {PUR}[{WHT}{rango_txt} / 9 / 0{PUR}]{WHT}: {B}{FOS}{buffer}{PNK}█{X}" + " " * (8 - len(buffer)),
             ]
             if aviso:
-                lineas.append(f" {RED}⚠ {aviso}{X}" + " " * max(0, 40 - len(aviso)))
+                lineas.append(f" {RED}! {aviso}{X}" + " " * max(0, 40 - len(aviso)))
             dibujar_pantalla(lineas)
 
         opcion = leer(render)
@@ -229,7 +229,7 @@ def menu(aviso: str = "") -> None:
         elif opcion in ("9", "09"):
             dependencias()
         else:
-            aviso = "OPCIÓN INVÁLIDA"
+            aviso = "OPCION INVALIDA"
 
 
 def listar(titulo: str, ruta: Path) -> str:
@@ -243,7 +243,7 @@ def listar(titulo: str, ruta: Path) -> str:
 
         def render(frame: int, buffer: str) -> None:
             lineas = cabecera(frame)
-            lineas[1] = marco(f"{B}{FOS}◈ {titulo.upper()} ◈{X}", max(1, (DENTRO - len(titulo) - 4) // 2))
+            lineas[1] = marco(f"{B}{FOS}* {titulo.upper()} *{X}", max(1, (DENTRO - len(titulo) - 4) // 2))
             lineas += [marco(), sep(f"SCRIPTS ({len(archivos):02d})"), marco()]
             if archivos:
                 for numero, archivo in enumerate(archivos, 1):
@@ -253,15 +253,15 @@ def listar(titulo: str, ruta: Path) -> str:
                 lineas.append(marco(f"{AMB}No hay scripts .py en esta carpeta{X}", 2))
             lineas += [
                 marco(),
-                sep("NAVEGACIÓN"),
+                sep("NAVEGACION"),
                 marco(),
-                marco(f"{RED}[{WHT}00{RED}]{X} {WHT}Volver atrás   {CYN}[{WHT}R{CYN}]{X} {WHT}Recargar{X}", 2),
+                marco(f"{RED}[{WHT}00{RED}]{X} {WHT}Volver atras   {CYN}[{WHT}R{CYN}]{X} {WHT}Recargar{X}", 2),
                 marco(),
-                f"{SL8}╰{'─' * DENTRO}╯{X}",
+                f"{SL8}└{'─' * DENTRO}┘{X}",
                 f" {B}{FOS}❯ {WHT}Script {PUR}[{WHT}0-{len(archivos)}{PUR}]{WHT}: {B}{FOS}{buffer}{PNK}█{X}" + " " * (14 - len(str(len(archivos))) - len(buffer)),
             ]
             if aviso:
-                lineas.append(f" {RED}⚠ {aviso}{X}" + " " * max(0, 40 - len(aviso)))
+                lineas.append(f" {RED}! {aviso}{X}" + " " * max(0, 40 - len(aviso)))
             dibujar_pantalla(lineas)
 
         eleccion = leer(render)
@@ -273,20 +273,20 @@ def listar(titulo: str, ruta: Path) -> str:
         if eleccion.isdigit() and 1 <= int(eleccion) <= len(archivos):
             ejecutar(archivos[int(eleccion) - 1])
         else:
-            aviso = "SELECCIÓN INVÁLIDA"
+            aviso = "SELECCION INVALIDA"
 
 
 def ejecutar(script: Path) -> None:
     os.system("clear")
     pad = margen_izq()
     print("\n")
-    print(f"{pad}{SL8}╭─[{LEDS[2]}{SL8}]──[ {B}{PNK}⎚-⎚ Graff {SL8}// {CYN}EXECUTION{SL8} ]───╮{X}")
-    print(f"{pad}{marco(f'{B}{FOS}▶ EJECUTANDO:{X} {WHT}{script.name[:26]}{X}', 1)}")
-    print(f"{pad}{SL8}╰{'─' * DENTRO}╯{X}\n")
+    print(f"{pad}{SL8}┌─[{LEDS[2]}{SL8}]──[ {B}{PNK}>> GRAFF {SL8}// {CYN}EXECUTION {SL8}]───┐{X}")
+    print(f"{pad}{marco(f'{B}{FOS}> EJECUTANDO:{X} {WHT}{script.name[:26]}{X}', 1)}")
+    print(f"{pad}{SL8}└{'─' * DENTRO}┘{X}\n")
     try:
         subprocess.run([sys.executable, str(script)], cwd=str(script.parent))
     except KeyboardInterrupt:
-        print(f"\n{AMB}⚠ Ejecución detenida por usuario.{X}")
+        print(f"\n{AMB}! Ejecucion detenida por usuario.{X}")
     print(f"\n{SL8}{'─' * ANCHO}{X}")
     input(f"{B}{FOS}✔ Finalizado. {WHT}Presiona Enter para volver...{X}")
 
@@ -306,10 +306,10 @@ def falta(importacion: str) -> bool:
 def hud(frame: int, total: int, listos: int, faltan: int, pct: int, conteo: str,
         mensaje: str, historial: list[tuple[str, str]]) -> list[str]:
     lineas = cabecera(frame)
-    lineas[1] = marco(f"{B}{FOS}◈ DEPENDENCIAS DE PYTHON ◈{X}", 8)
+    lineas[1] = marco(f"{B}{FOS}* DEPENDENCIAS DE PYTHON *{X}", 8)
     lineas += [
         marco(),
-        sep("AUDITORÍA DE PAQUETES"),
+        sep("AUDITORIA DE PAQUETES"),
         marco(),
         marco(f"{WHT}Total: {CYN}{total:02d} {SL8}│ {WHT}Listos: {B}{FOS}{listos:02d}{X} {SL8}│ {WHT}Faltan: {RED}{faltan:02d}{X}", 2),
         marco(),
@@ -318,7 +318,7 @@ def hud(frame: int, total: int, listos: int, faltan: int, pct: int, conteo: str,
         marco(f"{barra(pct)} {B}{FOS}{pct:3d}% {SL8}{conteo}{X}", 2),
         marco(f"{PNK}{mensaje[:36]}{X}", 2),
         marco(),
-        sep("ÚLTIMOS PROCESADOS"),
+        sep("ULTIMOS PROCESADOS"),
     ]
     for nombre, etiqueta in (historial[-4:] + [("", "")] * 4)[:4]:
         if not nombre:
@@ -331,7 +331,7 @@ def hud(frame: int, total: int, listos: int, faltan: int, pct: int, conteo: str,
         else:
             icono, orden = f"{AMB}▸{X}", f"{AMB}[INSTALANDO]{X}"
         lineas.append(marco(f"{icono} {WHT}{nombre[:20].ljust(20)} {orden}", 2))
-    lineas += [marco(), f"{SL8}╰{'─' * DENTRO}╯{X}"]
+    lineas += [marco(), f"{SL8}└{'─' * DENTRO}┘{X}"]
     return lineas
 
 
@@ -356,12 +356,12 @@ def dependencias(automatico: bool = False) -> None:
 
         if not faltantes:
             dibujar_pantalla(hud(
-                2, total, total, 0, 100, "(LISTO)", "✔ Todos los paquetes instalados.", historial))
+                2, total, total, 0, 100, "(LISTO)", "Todos los paquetes instalados.", historial))
         else:
             for segundos in (2, 1):
                 dibujar_pantalla(hud(
                     segundos, total, total - len(faltantes), len(faltantes), 0,
-                    f"(0/{len(faltantes)})", f"⚡ Auto-instalando en {segundos}s...", historial))
+                    f"(0/{len(faltantes)})", f"Auto-instalando en {segundos}s...", historial))
                 time.sleep(0.8)
 
             instalados = 0
@@ -375,7 +375,7 @@ def dependencias(automatico: bool = False) -> None:
                     dibujar_pantalla(hud(
                         frame, total, (total - len(faltantes)) + instalados,
                         len(faltantes) - instalados, (indice - 1) * 100 // len(faltantes),
-                        f"({indice}/{len(faltantes)})", f"{GIRO[frame % 10]} Instalando {pip_nombre}...",
+                        f"({indice}/{len(faltantes)})", f"{GIRO[frame % 4]} Instalando {pip_nombre}...",
                         historial + [(pip_nombre, "RUN")]))
                     frame += 1
                     time.sleep(0.16)
@@ -384,7 +384,7 @@ def dependencias(automatico: bool = False) -> None:
 
             dibujar_pantalla(hud(
                 2, total, (total - len(faltantes)) + instalados,
-                len(faltantes) - instalados, 100, "(FIN)", "✔ Proceso finalizado.", historial))
+                len(faltantes) - instalados, 100, "(FIN)", "Proceso finalizado.", historial))
     finally:
         sys.stdout.write("\033[?25h")
 
@@ -442,7 +442,7 @@ def instalar_termux() -> int:
 def instalar() -> int:
     creadas = crear_carpetas()
     if len(creadas) != len(CARPETAS):
-        print("\n⚠ Faltaron carpetas. Revisa permisos.\n")
+        print("\n! Faltaron carpetas. Revisa permisos.\n")
         return 1
     return instalar_termux() if ES_TERMUX else instalar_windows()
 

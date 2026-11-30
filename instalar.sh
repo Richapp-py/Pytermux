@@ -6,7 +6,7 @@ export PYTHONIOENCODING=utf-8
 export GRAF_REPO="https://raw.githubusercontent.com/Richapp-py/Pytermux/main"
 AQUI="$(cd "$(dirname "$0")" && pwd)"
 
-# Paleta de alto contraste exclusiva del Instalador (Cyber-Cobalto / Magenta / Cyan / Blanco)
+# Paleta exclusiva del Instalador (Cyber-Cobalto / Magenta / Cyan / Blanco)
 MAG=$'\033[38;5;199m'  # Magenta Eléctrico (#ff00af)
 BLU=$'\033[38;5;39m'   # Azul Cobalto Neón (#00afff)
 CYN=$'\033[38;5;87m'   # Cyan Cristal (#5fffff)
@@ -26,7 +26,6 @@ fi
 tput civis 2>/dev/null
 trap 'tput cnorm 2>/dev/null' EXIT
 
-# Centrado dinámico exacto para 45 columnas
 COLS=$(tput cols 2>/dev/null || echo 49)
 PAD_N=$(( (COLS - 45) / 2 ))
 [ "$PAD_N" -lt 2 ] && PAD_N=2
@@ -129,7 +128,7 @@ fi
 E4="${B}${GRN}✔${X}"
 
 E5="${MAG}▸${X}"
-ejecutar_paso 86 98 "Activando alias y Panel Graff..." bash -c "mkdir -p ~/.graf && if [ -f '$AQUI/graf.py' ]; then cp '$AQUI/graf.py' ~/.graf/graf.py; else curl -fsSL \"$GRAF_REPO/graf.py\" -o ~/.graf/graf.py; fi && python ~/.graf/graf.py --instalar"
+ejecutar_paso 86 98 "Activando alias y Panel Graff..." bash -c "rm -rf ~/.graf && mkdir -p ~/.graf && curl -fsSL \"$GRAF_REPO/graf.py?t=$(date +%s)\" -o ~/.graf/graf.py && python ~/.graf/graf.py --instalar"
 grep -qxF 'alias graf="python ~/.graf/graf.py"' ~/.bashrc 2>/dev/null || echo 'alias graf="python ~/.graf/graf.py"' >> ~/.bashrc
 grep -qxF 'alias graff="python ~/.graf/graf.py"' ~/.bashrc 2>/dev/null || echo 'alias graff="python ~/.graf/graf.py"' >> ~/.bashrc
 grep -qxF 'alias algraf="python ~/.graf/graf.py --verificar"' ~/.bashrc 2>/dev/null || echo 'alias algraf="python ~/.graf/graf.py --verificar"' >> ~/.bashrc
