@@ -1,14 +1,55 @@
-# 🚀   TERMUX // SYSTEM CORE — Panel de Control Termux
+# 🚀 TERMUX // SYSTEM CORE — Panel de Control 
 
-Gestor e instalador automático de entorno Python para **Termux** en Android.
+Instalador automático de un entorno Python para Termux en Android.
+Crea un panel (`graf`) para lanzar tus scripts sin escribir rutas.
 
-### 🎨 Guía Visual Interactiva (Abrir desde el celular)
-👉 **[ENTRAR A LA GUÍA VISUAL PASO A PASO](https://richapp-py.github.io/Pytermux/)**
+## 🧭 Guía para nuevos
 
----
-
-### ⚡ Instalación Rápida en 1 Comando
-Si ya tienes Termux instalado desde [F-Droid](https://f-droid.org/packages/com.termux/), pega esta línea:
+1. Instala **Termux desde F-Droid** (versión *sugerido*, sin betas):
+   <https://f-droid.org/packages/com.termux/>
+2. Abre Termux y pega esta línea:
 
 ```bash
-curl -sL [https://raw.githubusercontent.com/Richapp-py/Pytermux/main/instalar.sh](https://raw.githubusercontent.com/Richapp-py/Pytermux/main/instalar.sh) | bash
+curl -fsSL https://raw.githubusercontent.com/Richapp-py/Pytermux/main/instalar.sh | GRAF_REPO=https://raw.githubusercontent.com/Richapp-py/Pytermux/main bash
+```
+
+3. Autoriza el permiso de archivos cuando lo pida.
+4. Al terminar escribe:
+
+```bash
+source ~/.bashrc
+graf
+```
+
+Guía con imágenes: <https://github.com/Richapp-py/Pytermux/blob/main/instalar.html>
+
+## 📁 Carpetas creadas
+
+En `/storage/emulated/0`:
+
+`Hits` · `Combo` · `Proxies` · `Pytermux` · `Files py`
+
+El panel solo muestra `Pytermux` y `Files py`. Las otras tres quedan para tus archivos.
+
+## 🛠 Mantenimiento
+
+Actualizar, borrar o reparar Termux:
+
+```bash
+bash /sdcard/Download/Pytermux/mantenimiento.sh
+```
+
+Opciones: `A` ver en F-Droid, `I` instalar la estable, `B` borrar, `N` reparar enlaces, `0` salir.
+
+## 🔁 Reinstalar dependencias
+
+```bash
+algraf
+```
+
+## ❓ Problemas
+
+- **Play Store no sirve**: su versión es vieja.
+- **`curl: command not found`**: ejecuta `pkg install curl -y`.
+- **`command not found` al pegar**: copia la línea completa, no la escribas a mano.
+- **No pide permiso**: ejecuta `termux-setup-storage` y pulsa Permitir.
