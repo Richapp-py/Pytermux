@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graff · Instalación Directa</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: #334155;
+    --cyan: #38bdf8;
+    --green: #4ade80;
+    --yellow: #facc15;
+    --red: #f87171;
+    --pink: #f472b6;
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+  }
+  main { max-width: 740px; margin: auto; }
+
+  header {
+    text-align: center;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 2px solid var(--cyan);
+    border-radius: 20px;
+    padding: 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 21px;
+    color: var(--yellow);
+    letter-spacing: 0.5px;
+  }
+  header p {
+    margin: 6px 0 12px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .progreso-wrap {
+    background: #0f172a;
+    border-radius: 99px;
+    height: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progreso-barra {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--cyan), var(--green));
+    transition: width 0.3s ease;
+  }
+
+  .paso {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+    margin-bottom: 18px;
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 16px;
+    align-items: center;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .paso.completado {
+    border-color: var(--green);
+    background: #172a26;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--yellow);
+    color: #0f172a;
+    font-weight: 900;
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 99px;
+    margin-bottom: 8px;
+  }
+  .paso h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    color: #ffffff;
+  }
+  .paso p {
+    margin: 0 0 10px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .destacado {
+    background: #0f172a;
+    color: var(--cyan);
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-family: ui-monospace, monospace;
+  }
+
+  textarea {
+    width: 100%;
+    background: #090d16;
+    color: var(--green);
+    border: 2px dashed var(--cyan);
+    border-radius: 12px;
+    padding: 10px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 13px;
+    font-weight: bold;
+    resize: none;
+    margin-bottom: 10px;
+  }
+  .botones {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  button {
+    flex: 1;
+    min-width: 130px;
+    padding: 12px 14px;
+    border: none;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  button:active { transform: scale(0.97); }
+  .btn-copiar { background: var(--cyan); color: #0f172a; }
+  .btn-copiar.ok { background: var(--green); color: #0f172a; }
+  .btn-check { background: #334155; color: #ffffff; }
+  .paso.completado .btn-check { background: var(--green); color: #0f172a; }
+
+  figure {
+    margin: 0;
+    text-align: center;
+    background: #0b0b0e;
+    padding: 8px;
+    border-radius: 16px;
+    border: 2px solid var(--border);
+    cursor: zoom-in;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  figure:hover {
+    border-color: var(--cyan);
+    transform: scale(1.02);
+  }
+  figure svg {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    display: block;
+  }
+  figcaption {
+    font-size: 11px;
+    color: var(--yellow);
+    font-weight: bold;
+    margin-top: 6px;
+  }
+
+  .seccion-titulo {
+    text-align: center;
+    color: var(--cyan);
+    font-size: 17px;
+    margin: 26px 0 14px;
+    letter-spacing: 0.5px;
+  }
+
+  .alias-box {
+    background: linear-gradient(135deg, #172554 0%, #1e293b 100%);
+    border: 2px solid var(--cyan);
+    border-radius: 20px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  .alias-box h2 { color: var(--cyan); margin: 0 0 8px; font-size: 18px; }
+  .alias-box p { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+
+  details {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-top: 18px;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: bold;
+    color: var(--yellow);
+    font-size: 15px;
+  }
+  details h3 { color: var(--cyan); margin: 14px 0 4px; font-size: 14px; }
+  details p { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+
+  /* Visor Pantalla Completa GRANDE */
+  .visor {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 15, 0.94);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 999;
+  }
+  .visor.abierto { display: flex; }
+  .visor-contenido {
+    width: 94vw;
+    max-width: 680px;
+    max-height: 82vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .visor-contenido svg {
+    width: 100%;
+    height: auto;
+    max-height: 80vh;
+    border-radius: 16px;
+    border: 2px solid var(--cyan);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.85);
+    background: #0b0b0e;
+  }
+  .visor button {
+    flex: none;
+    margin-top: 14px;
+    background: var(--red);
+    color: #0f172a;
+    width: 220px;
+    padding: 12px;
+    font-size: 15px;
+  }
+
+  @media (max-width: 580px) {
+    .paso { grid-template-columns: 1fr; }
+    figure { max-width: 320px; margin: auto; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <header>
+    <h1>🚀 MISIÓN: INSTALAR TERMUX EN 2 PASOS</h1>
+    <p>¡Sin descargar carpetas! Todo se instala directo desde la nube. Toca las imágenes para ampliar.</p>
+    <div class="progreso-wrap">
+      <div class="progreso-barra" id="barra"></div>
+    </div>
+  </header>
+
+  <!-- PASO 1: INSTALAR TERMUX (LOGO REAL) -->
+  <section class="paso" id="card-1">
+    <div>
+      <span class="badge" style="background:var(--cyan)">PASO 1 DE 2</span>
+      <h2>📲 Instala la app Termux</h2>
+      <p>No uses Play Store porque está viejita. Descárgala desde este enlace oficial (F-Droid) e instálala:</p>
+      <p>Usa la versión marcada <strong>sugerido</strong> (la <code>0.118.3</code>): toca solo <span class="destacado">Instalar</span> y no toques las que digan <strong>beta</strong>.</p>
+      <textarea id="txt-fdroid" rows="1" readonly>https://f-droid.org/packages/com.termux/</textarea>
+      <div class="botones">
+        <button class="btn-copiar" onclick="copiar('txt-fdroid', this)">📋 Copiar enlace</button>
+        <button class="btn-check" onclick="marcar(1, this)">⬜ ¡Ya la instalé!</button>
+      </div>
+    </div>
+    <figure data-zoom>
+      <!-- Icono Real Oficial de Termux: Negro mate (#181818) + >_ Blanco puro (#FFFFFF) -->
+      <svg viewBox="0 0 360 240" font-family="Segoe UI, sans-serif">
+        <rect width="360" height="240" rx="16" fill="#0f172a"/>
+        <!-- Sombra suave del icono Android -->
+        <rect x="125" y="28" width="110" height="110" rx="24" fill="#181818"/>
+        <!-- Símbolo oficial >_ de Termux en blanco puro -->
+        <path d="M150 63 L174 83 L150 103" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <line x1="184" y1="103" x2="212" y2="103" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+        <text x="180" y="172" fill="#f8fafc" font-size="20" font-weight="bold" text-anchor="middle">Termux</text>
+        <rect x="105" y="186" width="150" height="30" rx="15" fill="#4ade80"/>
+        <text x="180" y="206" fill="#0f172a" font-size="13" font-weight="bold" text-anchor="middle">✔ F-Droid Oficial</text>
+      </svg>
+      <figcaption>🔍 Icono real · Toca para ampliar</figcaption>
+    </figure>
+  </section>
+
+  <!-- PASO 2: COMANDO ÚNICO GITHUB -->
+  <section class="paso" id="card-2">
+    <div>
+      <span class="badge" style="background:var(--green)">PASO 2 DE 2</span>
+      <h2>✨ Pega el comando mágico</h2>
+      <p>Abre <strong>Termux</strong>, mantén el dedo presionado en la pantalla negra, toca <strong>Pegar</strong> y dale a <strong>Enter</strong>.</p>
+      <p>Cuando te pida permiso de almacenamiento, toca el botón verde <span class="destacado">Permitir</span>.</p>
+      <textarea id="txt-instalar" rows="2" readonly>curl -fsSL https://raw.githubusercontent.com/TU_USUARIO/TU_REPO/main/instalar.sh | GRAF_REPO=https://raw.githubusercontent.com/TU_USUARIO/TU_REPO/main bash</textarea>
+      <div class="botones">
+        <button class="btn-copiar" onclick="copiar('txt-instalar', this)">📋 Copiar comando</button>
+        <button class="btn-check" onclick="marcar(2, this)">⬜ ¡Ya terminó!</button>
+      </div>
+    </div>
+    <figure data-zoom>
+      <svg viewBox="0 0 360 240" font-family="Consolas,monospace">
+        <rect width="360" height="240" rx="16" fill="#090d16"/>
+        <text x="20" y="38" fill="#4ade80" font-size="13" font-weight="bold">$ curl -fsSL github.../instalar.sh | bash</text>
+        <text x="20" y="60" fill="#94a3b8" font-size="12">[2/5] Instalando Python...</text>
+        <text x="20" y="78" fill="#94a3b8" font-size="12">[4/5] Instalando el panel...</text>
+        <rect x="35" y="98" width="290" height="118" rx="16" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+        <text x="180" y="132" fill="#f8fafc" font-family="Segoe UI,sans-serif" font-size="14" font-weight="bold" text-anchor="middle">¿Permitir acceso a archivos?</text>
+        <rect x="80" y="152" width="200" height="44" rx="22" fill="#4ade80"/>
+        <text x="180" y="180" fill="#0f172a" font-family="Segoe UI,sans-serif" font-size="16" font-weight="bold" text-anchor="middle">✔ Permitir (Toca aquí)</text>
+      </svg>
+      <figcaption>🔍 Toca para ver grande</figcaption>
+    </figure>
+  </section>
+
+  <!-- PASO EXTRA: CREAR ALIAS PARA IR DIRECTO AL PANEL -->
+  <section class="alias-box">
+    <h2>⚡ LISTO: Activa tu atajo mágico (Alias)</h2>
+    <p>Para abrir el menú en cualquier momento, solo escribe <span class="destacado">graf</span> en Termux. Copia y pega esto para activarlo ahora mismo:</p>
+    <textarea id="txt-alias" rows="2" readonly>source ~/.bashrc
+graf</textarea>
+    <div class="botones">
+      <button class="btn-copiar" style="background:var(--yellow)" onclick="copiar('txt-alias', this)">🚀 Copiar y abrir mi Panel</button>
+    </div>
+  </section>
+
+  <h2 class="seccion-titulo">👀 ASÍ SE VERÁ TU PANEL DE CONTROL (Toca para ampliar)</h2>
+
+  <!-- VISTA 1: MENU PRINCIPAL -->
+  <section class="paso">
+    <div>
+      <span class="badge" style="background:var(--cyan)">PANTALLA 1</span>
+      <h2>🎛️ Menú Principal</h2>
+      <p>Al escribir <span class="destacado">graf</span> entrarás directo aquí:</p>
+      <p>• Escribe <span class="destacado">1</span> para ver <strong>Pytermux</strong>.</p>
+      <p>• Escribe <span class="destacado">2</span> para ver <strong>Files py</strong>.</p>
+      <p>• Escribe <span class="destacado">9</span> para instalar dependencias y <span class="destacado">00</span> para salir.</p>
+    </div>
+    <figure data-zoom>
+      <svg viewBox="0 0 490 365" font-family="Consolas, Monaco, monospace" font-size="15">
+        <rect width="490" height="365" rx="12" fill="#0b0b0e" stroke="#334155" stroke-width="2"/>
+        <text x="16" y="34" xml:space="preserve"><tspan fill="#6b6b76">┌─[</tspan><tspan fill="#ff5c5c">● </tspan><tspan fill="#f4f4f4">● </tspan><tspan fill="#ff5c5c">●</tspan><tspan fill="#6b6b76">]──────[ </tspan><tspan fill="#5ce1e6" font-weight="bold">⎚-⎚ Graff </tspan><tspan fill="#6b6b76">// </tspan><tspan fill="#f4f4f4" font-weight="bold">SYSTEM CORE</tspan><tspan fill="#6b6b76"> ]─┐</tspan></text>
+        <text x="16" y="56" fill="#6b6b76" xml:space="preserve">│                                             │</text>
+        <text x="16" y="78" xml:space="preserve"><tspan fill="#6b6b76">│      </tspan><tspan fill="#5ce1e6" font-weight="bold">▪  </tspan><tspan fill="#f4f4f4" font-weight="bold">P A N E L   </tspan><tspan fill="#5ce1e6" font-weight="bold">D E   </tspan><tspan fill="#f4f4f4" font-weight="bold">C O N T R O L  </tspan><tspan fill="#5ce1e6" font-weight="bold">▪</tspan><tspan fill="#6b6b76">  │</tspan></text>
+        <text x="16" y="100" xml:space="preserve"><tspan fill="#6b6b76">│        </tspan><tspan fill="#f5c76b" font-weight="bold">   GESTOR DE SCRIPTS PYTHON   </tspan><tspan fill="#6b6b76">        │</tspan></text>
+        <text x="16" y="122" fill="#6b6b76" xml:space="preserve">│                                             │</text>
+        <text x="16" y="144" xml:space="preserve"><tspan fill="#6b6b76">│  ┌─ </tspan><tspan fill="#f5c76b" font-weight="bold">DIRECTORIOS DISPONIBLES</tspan><tspan fill="#6b6b76"> ─────────────┐  │</tspan></text>
+        <text x="16" y="166" xml:space="preserve"><tspan fill="#6b6b76">│  │  </tspan><tspan fill="#5ce1e6">[</tspan><tspan fill="#f4f4f4" font-weight="bold">01</tspan><tspan fill="#5ce1e6">]</tspan><tspan fill="#f4f4f4">  Pytermux                       </tspan><tspan fill="#6b6b76">│  │</tspan></text>
+        <text x="16" y="188" xml:space="preserve"><tspan fill="#6b6b76">│  │  </tspan><tspan fill="#5ce1e6">[</tspan><tspan fill="#f4f4f4" font-weight="bold">02</tspan><tspan fill="#5ce1e6">]</tspan><tspan fill="#f4f4f4">  Files py                       </tspan><tspan fill="#6b6b76">│  │</tspan></text>
+        <text x="16" y="210" fill="#6b6b76" xml:space="preserve">│  └───────────────────────────────────────┘  │</text>
+        <text x="16" y="232" fill="#6b6b76" xml:space="preserve">│                                             │</text>
+        <text x="16" y="254" xml:space="preserve"><tspan fill="#6b6b76">│  ┌─ </tspan><tspan fill="#f5c76b" font-weight="bold">SISTEMA</tspan><tspan fill="#6b6b76"> ─────────────────────────────┐  │</text>
+        <text x="16" y="276" xml:space="preserve"><tspan fill="#6b6b76">│  │  </tspan><tspan fill="#5ce1e6">[</tspan><tspan fill="#f4f4f4" font-weight="bold">09</tspan><tspan fill="#5ce1e6">]</tspan><tspan fill="#f4f4f4">  Instalar dependencias          </tspan><tspan fill="#6b6b76">│  │</text>
+        <text x="16" y="298" fill="#6b6b76" xml:space="preserve">│  └───────────────────────────────────────┘  │</text>
+        <text x="16" y="320" fill="#6b6b76" xml:space="preserve">└─────────────────────────────────────────────┘</text>
+        <text x="16" y="346" xml:space="preserve"><tspan fill="#5ce1e6"> ❯ </tspan><tspan fill="#f4f4f4">Selecciona una opción </tspan><tspan fill="#5ce1e6">[</tspan><tspan fill="#f4f4f4">0-2</tspan><tspan fill="#5ce1e6">]</tspan><tspan fill="#f4f4f4">: █</tspan></text>
+      </svg>
+      <figcaption>🔍 Toca para ver grande</figcaption>
+    </figure>
+  </section>
+
+  <!-- VISTA 2: LISTA DE SCRIPTS -->
+  <section class="paso">
+    <div>
+      <span class="badge" style="background:var(--green)">PANTALLA 2</span>
+      <h2>📜 Lista de Scripts (.py)</h2>
+      <p>Verás todos tus scripts numerados del <span class="destacado">01</span> en adelante.</p>
+      <p>Solo escribe el número del script y presiona <strong>Enter</strong> para correrlo.</p>
+      <p>Usa <span class="destacado">00</span> para volver o <span class="destacado">R</span> para recargar.</p>
+    </div>
+    <figure data-zoom>
+      <svg viewBox="0 0 490 475" font-family="Consolas, Monaco, monospace" font-size="15">
+        <rect width="490" height="475" rx="12" fill="#0b0b0e" stroke="#334155" stroke-width="2"/>
+        <text x="16" y="34" xml:space="preserve"><tspan fill="#6b6b76">┌─[</tspan><tspan fill="#ff5c5c">● </tspan><tspan fill="#f4f4f4">● </tspan><tspan fill="#ff5c5c">●</tspan><tspan fill="#6b6b76">]──────[ </tspan><tspan fill="#5ce1e6" font-weight="bold">⎚-⎚ Graff </tspan><tspan fill="#6b6b76">// </tspan><tspan fill="#f4f4f4" font-weight="bold">SYSTEM CORE</tspan><tspan fill="#6b6b76"> ]─┐</tspan></text>
+        <text x="16" y="56" fill="#6b6b76" xml:space="preserve">│                                             │</text>
+        <text x="16" y="78" xml:space="preserve"><tspan fill="#6b6b76">│      </tspan><tspan fill="#5ce1e6" font-weight="bold">▪  </tspan><tspan fill="#f4f4f4" font-weight="bold">P A N E L   </tspan><tspan fill="#5ce1e6" font-weight="bold">D E   </tspan><tspan fill="#f4f4f4" font-weight="bold">C O N T R O L  </tspan><tspan fill="#5ce1e6" font-weight="bold">▪</tspan><tspan fill="#6b6b76">  │</tspan></text>
+        <text x="16" y="100" xml:space="preserve"><tspan fill="#6b6b76">│        </tspan><tspan fill="#f5c76b" font-weight="bold">        FILES PY              </tspan><tspan fill="#6b6b76">        │</tspan></text>
+        <text x="16" y="122" fill="#6b6b76" xml:space="preserve">│                                             │</text>
+        <text x="16" y="144" xml:space="preserve"><tspan fill="#6b6b76">│  ┌─ </tspan><tspan fill="#f5c76b" font-weight="bold">SCRIPTS ENCONTRADOS</tspan><tspan fill="#6b6b76"> ─────────────────┐  │</tspan></text>
+        <text x="16" y="166" xml:space="preserve"><tspan fill="#6b6b76">│  │  </tspan><tspan fill="#5ce1e6">[</tspan><tspan fill="#f4f4f4" font-weight="bold">01</tspan><tspan fill="#5ce1e6">]</tspan><tspan fill="#f4f4f4">  CREADOR@COMBOS@PTV.py          </tspan><tspan fill="#6b6b76">│  │</tspan></text>
+        <text x="16" y="188" xml:space="preserve"><tspan fill="#6b6b76">│  │  </tspan><tspan fill="#5ce1e6">[</tspan><tspan fill="#f4f4f4" font-weight="bold">02</tspan><tspan fill="#5ce1e6">]</tspan><tspan fill="#f4f4f4">  disney_thayson_2026_enc_3.py   </tspan><tspan fill="#6b6b76">│  │</tspan></text>
+        <text x="16" y="210" xml:space="preserve"><tspan fill="#6b6b76">│  │  </tspan><tspan fill="#5ce1e6">[</tspan><tspan fill="#f4f4f4" font-weight="bold">03</tspan><tspan fill="#5ce1e6">]</tspan><tspan fill="#f4f4f4">  disney_thayson_2026_enc_4.py   </tspan><tspan fill="#6b6b76">│  │</tspan></text>
+        <text x="16" y="232" xml:space="preserve"><tspan fill="#6b6b76">│  │  </tspan><tspan fill="#5ce1e6">[</tspan><tspan fill="#f4f4f4" font-weight="bold">04</tspan><tspan fill="#5ce1e6">]</tspan><tspan fill="#f4f4f4">  HIT_HUNTER_paneles_v7.6_By_... </tspan><tspan fill="#6b6b76">│  │</tspan></text>
+        <text x="16" y="254" xml:space="preserve"><tspan fill="#6b6b76">│  │  </tspan><tspan fill="#5ce1e6">[</tspan><tspan fill="#f4f4f4" font-weight="bold">05</tspan><tspan fill="#5ce1e6">]</tspan><tspan fill="#f4f4f4">  script.py                      </tspan><tspan fill="#6b6b76">│  │</tspan></text>
+        <text x="16" y="276" xml:space="preserve"><tspan fill="#6b6b76">│  │  </tspan><tspan fill="#5ce1e6">[</tspan><tspan fill="#f4f4f4" font-weight="bold">06</tspan><tspan fill="#5ce1e6">]</tspan><tspan fill="#f4f4f4">  script_2.py                    </tspan><tspan fill="#6b6b76">│  │</tspan></text>
+        <text x="16" y="298" xml:space="preserve"><tspan fill="#6b6b76">│  │  </tspan><tspan fill="#5ce1e6">[</tspan><tspan fill="#f4f4f4" font-weight="bold">07</tspan><tspan fill="#5ce1e6">]</tspan><tspan fill="#f4f4f4">  S©RIPTDISNEY.py                </tspan><tspan fill="#6b6b76">│  │</tspan></text>
+        <text x="16" y="320" fill="#6b6b76" xml:space="preserve">│  └───────────────────────────────────────┘  │</text>
+        <text x="16" y="342" fill="#6b6b76" xml:space="preserve">│                                             │</text>
+        <text x="16" y="364" xml:space="preserve"><tspan fill="#6b6b76">│  ┌─ </tspan><tspan fill="#f5c76b" font-weight="bold">NAVEGACIÓN</tspan><tspan fill="#6b6b76"> ──────────────────────────┐  │</text>
+        <text x="16" y="386" xml:space="preserve"><tspan fill="#6b6b76">│  │  </tspan><tspan fill="#ff5c5c">[</tspan><tspan fill="#f4f4f4" font-weight="bold">00</tspan><tspan fill="#ff5c5c">]</tspan><tspan fill="#f4f4f4">  Volver atrás     </tspan><tspan fill="#5ce1e6">[</tspan><tspan fill="#f4f4f4" font-weight="bold">R</tspan><tspan fill="#5ce1e6">]</tspan><tspan fill="#f4f4f4">  Recargar   </tspan><tspan fill="#6b6b76">│  │</text>
+        <text x="16" y="408" fill="#6b6b76" xml:space="preserve">│  └───────────────────────────────────────┘  │</text>
+        <text x="16" y="430" fill="#6b6b76" xml:space="preserve">└─────────────────────────────────────────────┘</text>
+        <text x="16" y="456" xml:space="preserve"><tspan fill="#5ce1e6"> ❯ </tspan><tspan fill="#f4f4f4">Número de script </tspan><tspan fill="#5ce1e6">[</tspan><tspan fill="#f4f4f4">0-7</tspan><tspan fill="#5ce1e6">]</tspan><tspan fill="#f4f4f4">: █</tspan></text>
+      </svg>
+      <figcaption>🔍 Toca para ver grande</figcaption>
+    </figure>
+  </section>
+
+  <!-- AYUDA SENCILLA -->
+  <details>
+    <summary>🆘 ¿Algo salió mal? Toca aquí para solucionarlo</summary>
+    <h3>❌ Dice "curl: command not found"</h3>
+    <p>Ejecuta <span class="destacado">pkg install curl -y</span> y vuelve a pegar el comando del Paso 2.</p>
+    <h3>❌ No pide permiso para ver archivos</h3>
+    <p>Escribe <span class="destacado">termux-setup-storage</span> en Termux y toca <strong>Permitir</strong>.</p>
+    <h3>❌ No se instala la app Termux</h3>
+    <p>Borra cualquier Termux viejo de Play Store y usa solo el enlace oficial de F-Droid del Paso 1.</p>
+    <h3>❌ Escribo "graf" y no abre el menú</h3>
+    <p>Ejecuta <span class="destacado">source ~/.bashrc</span> y vuelve a escribir <span class="destacado">graf</span>.</p>
+  </details>
+
+</main>
+
+<!-- VISOR PANTALLA COMPLETA -->
+<div class="visor" id="visor" onclick="cerrarVisor(event)">
+  <div class="visor-contenido" id="visor-contenido"></div>
+  <button onclick="document.getElementById('visor').classList.remove('abierto')">✖ Cerrar imagen</button>
+</div>
+
+<script>
+  const hechos = new Set();
+
+  function marcar(num, btn) {
+    const card = document.getElementById('card-' + num);
+    if (hechos.has(num)) {
+      hechos.delete(num);
+      card.classList.remove('completado');
+      btn.textContent = btn.textContent.replace('✅', '⬜');
+    } else {
+      hechos.add(num);
+      card.classList.add('completado');
+      btn.textContent = btn.textContent.replace('⬜', '✅');
+    }
+    document.getElementById('barra').style.width = (hechos.size / 2 * 100) + '%';
+  }
+
+  async function copiar(id, btn) {
+    const campo = document.getElementById(id);
+    const original = btn.textContent;
+    try {
+      await navigator.clipboard.writeText(campo.value);
+    } catch (e) {
+      campo.select();
+      document.execCommand('copy');
+    }
+    btn.classList.add('ok');
+    btn.textContent = '✅ ¡LISTO! YA SE COPIÓ';
+    setTimeout(() => {
+      btn.classList.remove('ok');
+      btn.textContent = original;
+    }, 2200);
+  }
+
+  document.querySelectorAll('figure[data-zoom]').forEach(fig => {
+    fig.addEventListener('click', () => {
+      const svgClon = fig.querySelector('svg').cloneNode(true);
+      const contenedor = document.getElementById('visor-contenido');
+      contenedor.innerHTML = '';
+      contenedor.appendChild(svgClon);
+      document.getElementById('visor').classList.add('abierto');
+    });
+  });
+
+  function cerrarVisor(e) {
+    if (e.target.id === 'visor') {
+      document.getElementById('visor').classList.remove('abierto');
+    }
+  }
+</script>
+</body>
+</html>
