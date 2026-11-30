@@ -21,7 +21,7 @@ source ~/.bashrc
 graf
 ```
 
-Guía con imágenes: <https://github.com/Richapp-py/Pytermux/blob/main/instalar.html>
+Guía con imágenes: <https://richapp-py.github.io/Pytermux/instalar.html>
 
 ## 📁 Carpetas creadas
 
@@ -41,11 +41,13 @@ bash /sdcard/Download/Pytermux/mantenimiento.sh
 
 Opciones: `A` ver en F-Droid, `I` instalar la estable, `B` borrar, `N` reparar enlaces, `0` salir.
 
-## 🔁 Reinstalar dependencias
+## 🔁 Reparar dependencias
 
 ```bash
 algraf
 ```
+
+O desde el panel: opción `09` (verifica lo que falta y lo instala).
 
 ## ❓ Problemas
 
