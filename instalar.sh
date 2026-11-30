@@ -5,6 +5,7 @@
 
 set -u
 export PYTHONIOENCODING=utf-8
+export GRAF_REPO="https://raw.githubusercontent.com/Richapp-py/Pytermux/main"
 AQUI="$(cd "$(dirname "$0")" && pwd)"
 
 C=$'\033[96m'; Y=$'\033[93m'; W=$'\033[97m'; S=$'\033[90m'
@@ -19,25 +20,67 @@ fi
 E1="·"; E2="·"; E3="·"; E4="·"; E5="·"
 ERRORES=""
 
+read -r -d '' HUD <<'PLANTILLA'
+╭─[● ● ●]──────[ ⎚-⎚ Graff // INSTALLER ]─────╮
+│                                             │
+│      ▪  I N S T A L A D O R   G R A F F  ▪  │
+│         DESPLIEGUE DE ENTORNO PYTHON        │
+│                                             │
+├─[ PROGRESO DE INSTALACIÓN ]─────────────────┤
+│                                             │
+│  [████████████░░░░░░░░]  60%                │
+│  ⠸ Instalando librerías...                  │
+│                                             │
+├─[ ETAPAS DEL SISTEMA ]──────────────────────┤
+│                                             │
+│  E1  [01] Repositorios Termux               │
+│  E2  [02] Python 3 & Curl                   │
+│  E3  [03] Librerías (requests, rich)        │
+│  E4  [04] Almacenamiento y Carpetas         │
+│  E5  [05] Panel de Control (graf)           │
+│                                             │
+╰─────────────────────────────────────────────╯
+PLANTILLA
+
+read -r -d '' HUD_FINAL <<'PLANTILLA'
+╭─[● ● ●]──────[ ⎚-⎚ Graff // SYSTEM CORE ]───╮
+│                                             │
+│      ▪  I N S T A L A C I Ó N   O K  ▪      │
+│          ENTORNO LISTO PARA OPERAR          │
+│                                             │
+├─[ PASO FINAL (SI NO ABRE SOLO) ]────────────┤
+│                                             │
+│  1. Copia y pega: source ~/.bashrc          │
+│     y toca ENTER (↵)                        │
+│  2. Y luego escribe: graf + ENTER (↵)       │
+│                                             │
+├─[ CONTROL DE COMANDOS ]─────────────────────┤
+│                                             │
+│  • Parar / Salir: CTRL + C / CTRL + D       │
+│  • Fix (algraf): Repara librerías .py       │
+│                                             │
+╰─────────────────────────────────────────────╯
+PLANTILLA
+
 tput civis 2>/dev/null
 trap 'tput cnorm 2>/dev/null' EXIT
 
 pintar() {
     local pct=$1 msg=$2 spin=$3
     local llenos=$((pct * 24 / 100)) vacios=$((24 - pct * 24 / 100))
-    local relleno
-    relleno=$(printf "%$((57 - 41 - ${#pct}))s" "")
+    local sangria
+    sangria=$(printf "%$((45 - 31 - ${#pct}))s" " ")
 
     printf '\033[H'
+    printf '%s\n' "$HUD" |
     sed \
-        -e "s|  E1 |  ${E1}  |" -e "s|  E2 |  ${E2}  |" -e "s|  E3 |  ${E3}  |" \
-        -e "s|  E4 |  ${E4}  |" -e "s|  E5 |  ${E5}  |" \
-        "$AQUI/hud.txt" |
+        -e "s|  E1 |  ${E1} |" -e "s|  E2 |  ${E2} |" -e "s|  E3 |  ${E3} |" \
+        -e "s|  E4 |  ${E4} |" -e "s|  E5 |  ${E5} |" |
     sed \
         -e "s|\[█*░*\]|[${G}$(printf "%${llenos}s" "" | tr ' ' '█')${X}${D}$(printf "%${vacios}s" "" | tr ' ' '░')${X}${C}]|" \
         -e "s| 60%|$(printf '%4d' "$pct")%${X}|" \
-        -e "s|⠸ $|${C}${spin} ${X}|" \
-        -e "s|Instalando Python y librerías\.\.\.|${W}$(printf '%-32.32s' "$msg")${X}|"
+        -e "s|⠸ ${X}|${C}${spin} ${X}|" \
+        -e "s|Instalando librerías\.\.\.|${W}$(printf '%-32.32s' "$msg")${X}|"
     printf '\n'
 }
 
@@ -70,7 +113,7 @@ command -v python >/dev/null 2>&1 || ERRORES="${ERRORES}python "
 E2="${G}✔"
 
 E3="${Y}▸"
-ejecutar_paso 46 78 "Instalando librerías..." bash -c "curl -fsSL https://raw.githubusercontent.com/Richapp-py/Pytermux/main/requirements.txt -o /tmp/req.txt && python -m pip install -q --upgrade pip && python -m pip install -q -r /tmp/req.txt"
+ejecutar_paso 46 78 "Instalando librerías..." bash -c "curl -fsSL \"$GRAF_REPO/requirements.txt\" -o /tmp/req.txt && python -m pip install -q --upgrade pip && python -m pip install -q -r /tmp/req.txt"
 E3="${G}✔"
 
 E4="${Y}▸"
@@ -87,9 +130,9 @@ fi
 E4="${G}✔"
 
 E5="${Y}▸"
-ejecutar_paso 86 98 "Descargando Panel Graff..." bash -c "curl -fsSL https://raw.githubusercontent.com/Richapp-py/Pytermux/main/graf.py -o ~/.graf.py"
-grep -qxF 'alias graf="python ~/.graf.py"' ~/.bashrc 2>/dev/null || echo 'alias graf="python ~/.graf.py"' >> ~/.bashrc
-grep -qxF 'alias algraf="python ~/.graf.py --verificar"' ~/.bashrc 2>/dev/null || echo 'alias algraf="python ~/.graf.py --verificar"' >> ~/.bashrc
+ejecutar_paso 86 98 "Instalando Panel Graff..." bash -c "mkdir -p ~/.graf && if [ -f '$AQUI/graf.py' ]; then cp '$AQUI/graf.py' ~/.graf/graf.py; else curl -fsSL \"$GRAF_REPO/graf.py\" -o ~/.graf/graf.py; fi && python ~/.graf/graf.py --instalar"
+grep -qxF 'alias graf="python ~/.graf/graf.py"' ~/.bashrc 2>/dev/null || echo 'alias graf="python ~/.graf/graf.py"' >> ~/.bashrc
+grep -qxF 'alias algraf="python ~/.graf/graf.py --verificar"' ~/.bashrc 2>/dev/null || echo 'alias algraf="python ~/.graf/graf.py --verificar"' >> ~/.bashrc
 E5="${G}✔"
 
 pintar 100 "Instalación completada." ✔
@@ -97,9 +140,6 @@ sleep 0.8
 tput cnorm 2>/dev/null
 
 clear
-sed -e "s|^E1|${E1}|" "$AQUI/hud_final.txt" |
-sed -e "s|^E1|${E1}|"
-printf '\n %s\n' "${Y}⚡ ${W}Abriendo Panel de Control en 3s...${X}"
-
+printf '%s\n' "$HUD_FINAL"
+printf '\n %s\n' "${Y}⚡ ${W}Abriendo Panel de Control en 3 segundos...${X}"
 sleep 3
-exec bash -ic "graf"

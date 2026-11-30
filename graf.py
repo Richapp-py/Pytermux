@@ -100,6 +100,8 @@ def leer(render) -> str:
         import termios
         import tty
         descriptor = sys.stdin.fileno()
+        if not sys.stdin.isatty():
+            raise OSError
         previo = termios.tcgetattr(descriptor)
         tty.setcbreak(descriptor)
         try:
@@ -108,7 +110,9 @@ def leer(render) -> str:
                 frame += 1
                 if select.select([sys.stdin], [], [], 0.22)[0]:
                     tecla = sys.stdin.read(1)
-                    if tecla in ("\n", "\r"):
+                    if tecla in ("", "\n", "\r"):
+                        if tecla == "":
+                            raise EOFError
                         return buffer.strip().lower()
                     if tecla in ("\x7f", "\b"):
                         buffer = buffer[:-1]
@@ -120,7 +124,11 @@ def leer(render) -> str:
             termios.tcsetattr(descriptor, termios.TCSADRAIN, previo)
     except Exception:
         render(2, "")
-        return input().strip().lower()
+        try:
+            return input().strip().lower()
+        except EOFError:
+            os.system("clear")
+            sys.exit(0)
     finally:
         sys.stdout.write("\033[?25h")
 
@@ -152,7 +160,7 @@ def menu(aviso: str = "") -> None:
                 marco(f"{R}[{W}00{R}]{X} {S}Salir a terminal{X}", 1),
                 marco(),
                 f"{S}└{'─' * DENTRO}┘{X}",
-                f" {C}❯ {W}Selecciona una opción {C}[{W}0-2 / 9{C}]{W}: {B}{C}{buffer}{W}█{X}" + " " * (7 - len(buffer)) + " ",
+                f" {C}❯ {W}Selecciona una opción {C}[{W}0-2 / 9{C}]{W}: {B}{C}{buffer}{W}█{X}" + " " * (8 - len(buffer)),
             ]
             if aviso:
                 lineas.append(f" {R}{aviso}{X}" + " " * max(0, 44 - len(aviso)))
@@ -201,7 +209,7 @@ def listar(titulo: str, ruta: Path) -> str:
                 marco(f"{R}[{W}00{R}]{X} {W}Volver atrás  {C}[{W}R{C}]{X} {W}Recargar{X}", 1),
                 marco(),
                 f"{S}└{'─' * DENTRO}┘{X}",
-                f" {C}❯ {W}Número de script {C}[{W}0-{len(archivos)}{C}]{W}: {B}{C}{buffer}{W}█{X}" + " " * (6 - len(buffer)) + " ",
+                f" {C}❯ {W}Número de script {C}[{W}0-{len(archivos)}{C}]{W}: {B}{C}{buffer}{W}█{X}" + " " * (18 - len(str(len(archivos))) - len(buffer)),
             ]
             if aviso:
                 lineas.append(f" {R}{aviso}{X}" + " " * max(0, 44 - len(aviso)))
