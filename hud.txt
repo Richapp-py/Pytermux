@@ -1,0 +1,19 @@
+╭─[● ● ●]──────[ ⎚-⎚ Graff // INSTALLER ]─────╮
+│                                             │
+│      ▪  I N S T A L A D O R   G R A F F  ▪  │
+│         DESPLIEGUE DE ENTORNO PYTHON        │
+│                                             │
+├─[ PROGRESO DE INSTALACIÓN ]─────────────────┤
+│                                             │
+│  [████████████░░░░░░░░]  60%                │
+│  ⠸ Instalando librerías...                  │
+│                                             │
+├─[ ETAPAS DEL SISTEMA ]──────────────────────┤
+│                                             │
+│  E1  [01] Repositorios Termux               │
+│  E2  [02] Python 3 & Curl                   │
+│  E3  [03] Librerías (requests, rich)        │
+│  E4  [04] Almacenamiento y Carpetas         │
+│  E5  [05] Panel de Control (graf)           │
+│                                             │
+╰─────────────────────────────────────────────╯

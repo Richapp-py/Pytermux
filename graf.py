@@ -2,7 +2,7 @@
 
 Uso: graf            (abre el menú)
      graf --instalar (repara carpetas, alias y lanzador)
-     graf --deps     (audita e instala dependencias)
+     graf --verificar (audita e instala dependencias)
      graf --deps-auto (igual, sin pausas, para el instalador)
 """
 
@@ -12,8 +12,6 @@ import importlib.util
 import os
 import re
 import select
-import shutil
-import stat
 import subprocess
 import sys
 import time
@@ -28,19 +26,11 @@ R = "\033[91m"
 B = "\033[1m"
 X = "\033[0m"
 
-LEDS = (
-    f"{B}{R}● {S}○ ○{X}",
-    f"{B}{R}● {W}● {S}○{X}",
-    f"{B}{R}● {W}● {R}●{X}",
-    f"{S}○ {B}{W}● {R}●{X}",
-    f"{S}○ ○ {B}{R}●{X}",
-    f"{S}○ ○ ○{X}",
-)
+ANCHO = 45
+DENTRO = ANCHO - 2
+LED = f"{B}{R}● {W}● {R}●{X}"
 GIRO = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
-
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
-ANCHO = 47
-CABECERA = "{S}┌─[{led}{S}]──[ {B}{C}⎚-⎚ Graff {S}// {titulo}{S} ]───────┐{X}"
 
 DEPENDENCIAS = [
     ("colorama", "colorama"), ("termcolor", "termcolor"), ("requests", "requests"),
@@ -70,25 +60,21 @@ ALIAS = {
     "Termux": (
         'alias graf=\'python "$HOME/.graf/graf.py"\'',
         'alias algraf=\'python "$HOME/.graf/graf.py" --verificar\'',
-        'alias garf=\'python "$HOME/.graf/graf.py" --verificar\'',
     ),
     "Windows": (
         "@doskey graf=python \"%LOCALAPPDATA%\\GRAF\\graf.py\" $*",
         "@doskey algraf=python \"%LOCALAPPDATA%\\GRAF\\graf.py\" --verificar",
-        "@doskey garf=python \"%LOCALAPPDATA%\\GRAF\\graf.py\" --verificar",
     ),
 }
 
-ANSI_RE = ANSI
-
 
 def visible(texto: str) -> int:
-    return len(ANSI_RE.sub("", texto))
+    return len(ANSI.sub("", texto))
 
 
-def marco(interior: str, sangria: str = "") -> str:
-    relleno = max(0, ANCHO - 2 - visible(sangria) - visible(interior))
-    return f"{S}│{sangria}{X}{interior}{' ' * relleno}{S}│{X}"
+def marco(interior: str = "", sangria: int = 0) -> str:
+    relleno = max(0, DENTRO - sangria - visible(interior))
+    return f"{S}│{X}{' ' * sangria}{interior}{' ' * relleno}{S}│{X}"
 
 
 def barra(pct: int, ancho: int = 20) -> str:
@@ -96,21 +82,16 @@ def barra(pct: int, ancho: int = 20) -> str:
     return f"{C}[{G}{'█' * llenos}{S}{'░' * (ancho - llenos)}{C}]{X}"
 
 
-def pintar(pantalla: list[str]) -> None:
-    sys.stdout.write("\033[H" + "\n".join(pantalla) + "\n")
+def pintar(marco_led: str = LED) -> None:
+    sys.stdout.write("\033[H" + marco_led + "\n")
     sys.stdout.flush()
 
 
-def cabecera(frame: int, titulo: str = "SYSTEM CORE") -> list[str]:
-    return [
-        f"{S}┌─[{LEDS[frame % len(LEDS)]}{S}]──[ {B}{C}⎚-⎚ Graff {S}// {W}{titulo}{S} ]────┐{X}",
-        marco(""),
-        marco(f"{B}{C}▪  {W}P A N E L   {C}D E   {W}C O N T R O L  {C}▪{X}", "      "),
-    ]
+def cabecera() -> list[str]:
+    return [f"{S}┌─[{LED}{S}]──[ {B}{C}⎚-⎚ Graff {S}// {W}SYSTEM CORE{S} ]─┐{X}", marco()]
 
 
 def leer(render) -> str:
-    """Lee una opción manteniendo el HUD animado."""
     os.system("clear")
     sys.stdout.write("\033[?25l")
     buffer = ""
@@ -146,45 +127,56 @@ def leer(render) -> str:
 
 def contar(ruta: Path) -> str:
     if not ruta.exists():
-        return f"{R}NO EXISTE{X}"
+        return f"{S}no existe{X}"
     total = sum(1 for f in ruta.iterdir() if f.suffix.lower() == ".py")
     return f"{G}{total:02d} scripts{X}"
 
 
-def menu() -> None:
+def menu(aviso: str = "") -> None:
     while True:
         def render(frame: int, buffer: str) -> None:
-            lineas = cabecera(frame)
-            lineas[2] = marco(f"{Y}{'GESTOR DE SCRIPTS PYTHON'.center(ANCHO - 2)}{X}")
+            lineas = cabecera()
             lineas += [
-                marco(""),
-                f"{S}│  ┌─ {B}{Y}DIRECTORIOS DISPONIBLES{S} ─────────────┐  │{X}",
-                marco(f"{C}[{W}01{C}] {W}Pytermux        {contar(CARPETAS['1'][1])}   {S}", "  │  "),
-                marco(f"{C}[{W}02{C}] {W}Files py         {contar(CARPETAS['2'][1])}   {S}", "  │  "),
-                f"{S}│  └───────────────────────────────────────┘  │{X}",
-                marco(""),
-                f"{S}│  ┌─ {B}{Y}SISTEMA Y HERRAMIENTAS{S} ──────────────┐  │{X}",
-                marco(f"{C}[{W}09{C}] {W}Verificar paquetes faltantes     {S}", "  │  "),
-                marco(f"{R}[{W}00{R}] {S}Salir a terminal                {S}", "  │  "),
-                f"{S}│  └───────────────────────────────────────┘  │{X}",
-                f"{S}└{'─' * (ANCHO - 2)}┘{X}",
-                f" {C}❯ {W}Selecciona una opción {C}[{W}0-2 / 9{C}]{W}: {B}{C}{buffer}{W}█{X}       ",
+                marco(),
+                marco(f"{B}{C}▪  {W}P A N E L   {C}D E   {W}C O N T R O L  {C}▪{X}", 1),
+                marco(f"{Y}GESTOR DE SCRIPTS PYTHON{X}", 6),
+                marco(),
+                f"{S}├─ {B}{Y}DIRECTORIOS DISPONIBLES{S} ─────────────────┤{X}",
+                marco(),
+                marco(f"{C}[{W}01{C}]{X} {W}Pytermux        {contar(CARPETAS['1'][1])}{X}", 1),
+                marco(f"{C}[{W}02{C}]{X} {W}Files py         {contar(CARPETAS['2'][1])}{X}", 1),
+                marco(),
+                f"{S}├─ {B}{Y}SISTEMA Y HERRAMIENTAS{S} ──────────────────┤{X}",
+                marco(),
+                marco(f"{C}[{W}09{C}]{X} {W}Instalar dependencias{X}", 1),
+                marco(f"{R}[{W}00{R}]{X} {S}Salir a terminal{X}", 1),
+                marco(),
+                f"{S}└{'─' * DENTRO}┘{X}",
+                f" {C}❯ {W}Selecciona una opción {C}[{W}0-2 / 9{C}]{W}: {B}{C}{buffer}{W}█{X}" + " " * (7 - len(buffer)) + " ",
             ]
-            pintar(lineas)
+            if aviso:
+                lineas.append(f" {R}{aviso}{X}" + " " * max(0, 44 - len(aviso)))
+            pintar()
+            sys.stdout.write("\n".join(lineas[1:]) + "\n")
+            sys.stdout.flush()
 
         opcion = leer(render)
+        aviso = ""
         if opcion in ("0", "00"):
             os.system("clear")
             return
-        if opcion in ("9", "09"):
+        if opcion in ("1", "2", "3", "4", "5"):
+            devuelto = listar(*CARPETAS[opcion])
+            if devuelto:
+                aviso = devuelto
+        elif opcion in ("9", "09"):
             dependencias()
-        elif opcion in ("1", "2"):
-            listar(*CARPETAS[opcion])
-        elif opcion in ("3", "4", "5"):
-            listar(*CARPETAS[opcion])
+        else:
+            aviso = "OPCIÓN INVÁLIDA"
 
 
-def listar(titulo: str, ruta: Path) -> None:
+def listar(titulo: str, ruta: Path) -> str:
+    aviso = ""
     while True:
         ruta.mkdir(parents=True, exist_ok=True)
         archivos = sorted(
@@ -193,46 +185,52 @@ def listar(titulo: str, ruta: Path) -> None:
         )
 
         def render(frame: int, buffer: str) -> None:
-            lineas = cabecera(frame)
-            lineas[2] = marco(f"{Y}{titulo.upper().center(ANCHO - 2)}{X}")
-            lineas += ["", f"{S}│  ┌─ {B}{Y}SCRIPTS ENCONTRADOS ({len(archivos):02d}){S} ────────────┐  │{X}"]
+            lineas = cabecera()
+            lineas[1] = marco(f"{Y}{titulo.upper():^{DENTRO}}{X}")
+            lineas += [marco(), f"{S}├─ {B}{Y}SCRIPTS ENCONTRADOS{S} ─────────────────────┤{X}", marco()]
             if archivos:
                 for numero, archivo in enumerate(archivos, 1):
-                    nombre = archivo.name if len(archivo.name) <= 30 else archivo.name[:27] + "..."
-                    lineas.append(marco(f"{C}[{W}{numero:02d}{C}]{X}  {W}{nombre}{X}", "  │  "))
+                    nombre = archivo.name if len(archivo.name) <= 28 else archivo.name[:25] + "..."
+                    lineas.append(marco(f"{C}[{W}{numero:02d}{C}]{X} {W}{nombre}{X}", 1))
             else:
-                lineas.append(marco(f"{Y}⚠ No hay archivos .py aquí.{X}", "  │  "))
+                lineas.append(marco(f"{Y}No hay archivos .py aquí{X}", 1))
             lineas += [
-                f"{S}│  └───────────────────────────────────────┘  │{X}",
-                marco(""),
-                f"{S}│  ┌─ {B}{Y}NAVEGACIÓN{S} ──────────────────────────┐  │{X}",
-                marco(f"{R}[{W}00{R}]  {W}Volver atrás     {C}[{W}R{C}]  {W}Recargar   {S}", "  │  "),
-                f"{S}│  └───────────────────────────────────────┘  │{X}",
-                f"{S}└{'─' * (ANCHO - 2)}┘{X}",
-                f" {C}❯ {W}Número de script {C}[{W}0-{len(archivos)}{C}]{W}: {B}{C}{buffer}{W}█{X}       ",
+                marco(),
+                f"{S}├─ {B}{Y}NAVEGACIÓN{S} ──────────────────────────────┤{X}",
+                marco(),
+                marco(f"{R}[{W}00{R}]{X} {W}Volver atrás  {C}[{W}R{C}]{X} {W}Recargar{X}", 1),
+                marco(),
+                f"{S}└{'─' * DENTRO}┘{X}",
+                f" {C}❯ {W}Número de script {C}[{W}0-{len(archivos)}{C}]{W}: {B}{C}{buffer}{W}█{X}" + " " * (6 - len(buffer)) + " ",
             ]
-            pintar(lineas)
+            if aviso:
+                lineas.append(f" {R}{aviso}{X}" + " " * max(0, 44 - len(aviso)))
+            sys.stdout.write("\033[H" + "\n".join(lineas) + "\n")
+            sys.stdout.flush()
 
         eleccion = leer(render)
+        aviso = ""
         if eleccion in ("0", "00"):
-            return
+            return ""
         if eleccion == "r":
             continue
         if eleccion.isdigit() and 1 <= int(eleccion) <= len(archivos):
             ejecutar(archivos[int(eleccion) - 1])
+        else:
+            aviso = "SELECCIÓN INVÁLIDA"
 
 
 def ejecutar(script: Path) -> None:
     os.system("clear")
-    print(f"{S}┌─[{LEDS[2]}{S}]──[ {B}{C}⎚-⎚ Graff {S}// {W}SYSTEM CORE{S} ]────┐{X}")
-    print(f"{S}│ {B}{C}▶ EJECUTANDO:{X} {W}{script.name[:31].ljust(31)}{S}│{X}")
-    print(f"{S}└{'─' * (ANCHO - 2)}┘{X}\n")
+    print(f"{S}┌─[{LED}{S}]──[ {B}{C}⎚-⎚ Graff {S}// {W}SYSTEM CORE{S} ]─┐{X}")
+    print(marco(f"{B}{C}▶ EJECUTANDO:{X} {W}{script.name[:26]}{X}", 1))
+    print(f"{S}└{'─' * DENTRO}┘{X}\n")
     try:
         subprocess.run([sys.executable, str(script)], cwd=str(script.parent))
     except KeyboardInterrupt:
-        print(f"\n{Y}⚠ Ejecución detenida por el usuario.{X}")
+        print(f"\n{Y}Ejecución detenida.{X}")
     print(f"\n{S}{'─' * ANCHO}{X}")
-    input(f"{C}✔ Finalizado. {W}Presiona Enter para volver...{X}")
+    input(f"{C}✔ Finalizado. {W}Enter para volver...{X}")
 
 
 def falta(importacion: str) -> bool:
@@ -247,38 +245,35 @@ def falta(importacion: str) -> bool:
     return True
 
 
-def hud_dependencias(frame: int, total: int, listos: int, faltan: int, pct: int,
-                     conteo: str, mensaje: str, historial: list[tuple[str, str]]) -> list[str]:
-    lineas = cabecera(frame)
-    lineas[2] = marco(f"{Y}{'DEPENDENCIAS DE PYTHON'.center(ANCHO - 2)}{X}")
+def hud(frame: int, total: int, listos: int, faltan: int, pct: int, conteo: str,
+        mensaje: str, historial: list[tuple[str, str]]) -> list[str]:
+    lineas = cabecera()
+    lineas[1] = marco(f"{Y}DEPENDENCIAS DE PYTHON{X}", 4)
     lineas += [
-        marco(""),
-        f"{S}│  ┌─ {B}{Y}AUDITORÍA DE PAQUETES{S} ───────────────┐  │{X}",
-        marco(f"{W}Total: {C}{total:02d}  {S}│  {W}Listos: {G}{listos:02d}  {S}│ {W}Faltan: {R}{faltan:02d}{S}", "  │  "),
-        f"{S}│  └───────────────────────────────────────┘  │{X}",
-        marco(""),
-        f"{S}│  ┌─ {B}{Y}PROGRESO DE INSTALACIÓN{S} ─────────────┐  │{X}",
-        marco(f"{barra(pct)} {B}{W}{pct:3d}% {S}{conteo.ljust(7)}", "  │  "),
-        marco(f"{W}{mensaje[:37].ljust(37)}", "  │  "),
-        f"{S}│  └───────────────────────────────────────┘  │{X}",
-        marco(""),
-        f"{S}│  ┌─ {B}{Y}ÚLTIMOS PROCESADOS{S} ──────────────────┐  │{X}",
+        marco(),
+        f"{S}├─ {B}{Y}AUDITORÍA DE PAQUETES{S} ───────────────────┤{X}",
+        marco(),
+        marco(f"Total: {C}{total:02d}{X}  {S}│{X} {W}Listos: {G}{listos:02d}{X}  {S}│{X} {W}Faltan: {R}{faltan:02d}{X}", 1),
+        marco(),
+        f"{S}├─ {B}{Y}PROGRESO{S} ────────────────────────────────┤{X}",
+        marco(),
+        marco(f"{barra(pct)} {B}{W}{pct:3d}% {S}{conteo}{X}", 1),
+        marco(f"{W}{mensaje[:33]}{X}", 1),
+        marco(),
+        f"{S}├─ {B}{Y}ÚLTIMOS PROCESADOS{S} ──────────────────────┤{X}",
     ]
     for nombre, etiqueta in (historial[-4:] + [("", "")] * 4)[:4]:
         if not nombre:
-            lineas.append(f"{S}│  │                                       │  │{X}")
+            lineas.append(marco())
             continue
         if etiqueta == "OK":
-            icono, orden = f"{G}✔{X}", f"{G}[OK]        {X}"
+            icono, orden = f"{G}✔{X}", f"{G}[OK]{X}"
         elif etiqueta == "ERR":
-            icono, orden = f"{R}✖{X}", f"{R}[ERROR]     {X}"
+            icono, orden = f"{R}✖{X}", f"{R}[ERROR]{X}"
         else:
             icono, orden = f"{Y}▸{X}", f"{Y}[INSTALANDO]{X}"
-        lineas.append(marco(f"{icono} {W}{nombre[:21].ljust(21)} {orden}", "  │  "))
-    lineas += [
-        f"{S}│  └───────────────────────────────────────┘  │{X}",
-        f"{S}└{'─' * (ANCHO - 2)}┘{X}",
-    ]
+        lineas.append(marco(f"{icono} {W}{nombre[:20]}{X} {orden}", 1))
+    lineas += [marco(), f"{S}└{'─' * DENTRO}┘{X}"]
     return lineas
 
 
@@ -292,27 +287,25 @@ def dependencias(automatico: bool = False) -> None:
     try:
         for indice, (pip_nombre, importacion) in enumerate(DEPENDENCIAS, 1):
             pct = indice * 100 // total
-            ok = not falta(importacion)
-            if ok:
-                historial.append((pip_nombre, "OK"))
-            else:
+            if falta(importacion):
                 faltantes.append((pip_nombre, importacion))
-            pintar(hud_dependencias(
+            else:
+                historial.append((pip_nombre, "OK"))
+            sys.stdout.write("\033[H" + "\n".join(hud(
                 indice, total, indice - len(faltantes), len(faltantes), pct,
-                f"({indice}/{total})", f"🔍 Validando {pip_nombre}...", historial,
-            ))
+                f"({indice}/{total})", f"Validando {pip_nombre}...", historial)) + "\n")
+            sys.stdout.flush()
             time.sleep(0.04)
 
         if not faltantes:
-            historial = historial[-4:]
-            final = "✔ Todos los paquetes están instalados."
-            pintar(hud_dependencias(2, total, total, 0, 100, "(LISTO)",
-                                    f"{G}{final[:37]}", historial))
+            sys.stdout.write("\033[H" + "\n".join(hud(
+                2, total, total, 0, 100, "(LISTO)", "Todo está instalado.", historial)) + "\n")
         else:
             for segundos in (2, 1):
-                pintar(hud_dependencias(segundos, total, total - len(faltantes), len(faltantes), 0,
-                                        f"(0/{len(faltantes)})",
-                                        f"{Y}⚡ Auto-instalando en {segundos}s...", historial))
+                sys.stdout.write("\033[H" + "\n".join(hud(
+                    segundos, total, total - len(faltantes), len(faltantes), 0,
+                    f"(0/{len(faltantes)})", f"Auto-instalando en {segundos}s...", historial)) + "\n")
+                sys.stdout.flush()
                 time.sleep(0.8)
 
             instalados = 0
@@ -321,33 +314,28 @@ def dependencias(automatico: bool = False) -> None:
                     [sys.executable, "-m", "pip", "install", "--no-input", "-q", pip_nombre],
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 )
-                pct = (indice - 1) * 100 // len(faltantes)
                 frame = 0
                 while proceso.poll() is None:
-                    pintar(hud_dependencias(
+                    sys.stdout.write("\033[H" + "\n".join(hud(
                         frame, total, (total - len(faltantes)) + instalados,
-                        len(faltantes) - instalados, pct, f"({indice}/{len(faltantes)})",
-                        f"{C}{GIRO[frame % 10]} {W}Instalando {pip_nombre}...",
-                        historial + [(pip_nombre, "RUN")],
-                    ))
+                        len(faltantes) - instalados, (indice - 1) * 100 // len(faltantes),
+                        f"({indice}/{len(faltantes)})", f"{GIRO[frame % 10]} {pip_nombre}",
+                        historial + [(pip_nombre, "RUN")])) + "\n")
+                    sys.stdout.flush()
                     frame += 1
                     time.sleep(0.16)
-                if proceso.returncode == 0:
-                    historial.append((pip_nombre, "OK"))
-                    instalados += 1
-                else:
-                    historial.append((pip_nombre, "ERR"))
+                historial.append((pip_nombre, "OK" if proceso.returncode == 0 else "ERR"))
+                instalados += 1 if proceso.returncode == 0 else 0
 
-            pintar(hud_dependencias(
+            sys.stdout.write("\033[H" + "\n".join(hud(
                 2, total, (total - len(faltantes)) + instalados,
-                len(faltantes) - instalados, 100, f"({len(faltantes)}/{len(faltantes)})",
-                f"✔ Proceso finalizado.", historial,
-            ))
+                len(faltantes) - instalados, 100, "(FIN)", "Proceso finalizado.", historial)) + "\n")
+            sys.stdout.flush()
     finally:
         sys.stdout.write("\033[?25h")
 
     if not automatico:
-        input(f"\n {C}✔ {W}Presiona Enter para volver al menú...{X}")
+        input(f"\n {C}✔ {W}Enter para volver...{X}")
 
 
 def crear_carpetas() -> list[Path]:
@@ -364,44 +352,27 @@ def crear_carpetas() -> list[Path]:
 def instalar_windows() -> int:
     destino = Path(os.environ["LOCALAPPDATA"]) / "GRAF"
     destino.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(Path(__file__).resolve(), destino / "graf.py")
+    if Path(__file__).resolve() != (destino / "graf.py").resolve():
+        import shutil
+        shutil.copyfile(Path(__file__).resolve(), destino / "graf.py")
     (destino / "graf.cmd").write_text(f'@echo off\r\npython "{destino}\\graf.py" %*\r\n', encoding="utf-8")
-
-    usuario = subprocess.run(["reg", "query", "HKCU\\Environment", "/v", "Path"],
-                             capture_output=True, text=True).stdout
-    ruta_usuario = ""
-    for linea in usuario.splitlines():
-        if "Path" in linea:
-            ruta_usuario = linea.split("REG_", 1)[1].split(None, 1)[1].strip()
-    if str(destino) not in ruta_usuario:
-        nuevo = ";".join(filter(None, (ruta_usuario, str(destino))))
-        subprocess.run(["reg", "add", "HKCU\\Environment", "/v", "Path", "/t", "REG_EXPAND_SZ",
-                        "/d", nuevo, "/f"], capture_output=True)
-
-    arranque = Path(os.environ["APPDATA"]) / "GraffAutoRun.cmd"
-    arranque.touch(exist_ok=True)
-    if "GRAF\\graf.py" not in arranque.read_text(encoding="utf-8", errors="replace"):
-        with arranque.open("a", encoding="utf-8") as manejador:
-            manejador.write("\r\n".join(ALIAS["Windows"]) + "\r\n")
-    subprocess.run(["reg", "add", "HKCU\\Software\\Microsoft\\Command Processor", "/v", "AutoRun",
-                    "/t", "REG_SZ", "/d", str(arranque), "/f"], capture_output=True)
     return 0
 
 
 def instalar_termux() -> int:
+    import shutil
+    import stat
     hogar = Path(os.environ["HOME"])
     destino = hogar / ".graf"
     destino.mkdir(parents=True, exist_ok=True)
     if Path(__file__).resolve() != (destino / "graf.py").resolve():
         shutil.copyfile(Path(__file__).resolve(), destino / "graf.py")
     (destino / "env").write_text(f"GRAF_RAIZ={RAIZ}\n", encoding="utf-8")
-
     lanzador = Path(os.environ["PREFIX"]) / "bin" / "graf"
     lanzador.write_text(
         '#!/data/data/com.termux/files/usr/bin/sh\n[ -f "$HOME/.graf/env" ] && . "$HOME/.graf/env"\n'
         'exec python "$HOME/.graf/graf.py" "$@"\n', encoding="utf-8")
     lanzador.chmod(lanzador.stat().st_mode | stat.S_IEXEC)
-
     configuracion = hogar / ".bashrc"
     configuracion.touch(exist_ok=True)
     actual = configuracion.read_text(encoding="utf-8", errors="replace")
@@ -438,10 +409,10 @@ def principal() -> int:
     try:
         if "--instalar" in sys.argv:
             return instalar()
-        if "--verificar" in sys.argv or "--deps-auto" in sys.argv:
+        if "--deps-auto" in sys.argv:
             dependencias(automatico=True)
             return 0
-        if "--deps" in sys.argv:
+        if "--verificar" in sys.argv or "--deps" in sys.argv:
             dependencias()
             return 0
         menu()

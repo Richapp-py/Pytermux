@@ -1,0 +1,36 @@
+╭─[● ● ●]──────[ ⎚-⎚ Graff // INSTALLER ]─────╮
+│                                             │
+│      ▪  I N S T A L A D O R   G R A F F  ▪  │
+│         DESPLIEGUE DE ENTORNO PYTHON        │
+│                                             │
+├─[ PROGRESO DE INSTALACIÓN ]─────────────────┤
+│                                             │
+│  [████████████░░░░░░░░]  60%                │
+│  ⠸ Instalando Python y librerías...         │
+│                                             │
+├─[ ETAPAS DEL SISTEMA ]──────────────────────┤
+│                                             │
+│  ✔ [01] Repositorios Termux                 │
+│  ✔ [02] Python 3 & Curl                     │
+│  ▸ [03] Librerías (requests, rich)          │
+│  · [04] Almacenamiento y Carpetas           │
+│  · [05] Panel de Control (graf)             │
+│                                             │
+╰─────────────────────────────────────────────╯
+╭─[● ● ●]──────[ ⎚-⎚ Graff // SYSTEM CORE ]───╮
+│                                             │
+│      ▪  I N S T A L A C I Ó N   O K  ▪      │
+│          ENTORNO LISTO PARA OPERAR          │
+│                                             │
+├─[ PASO FINAL (SI NO ABRE SOLO) ]────────────┤
+│                                             │
+│  1. Copia y pega: source ~/.bashrc          │
+│     y toca ENTER (↵)                        │
+│  2. Y luego escribe: graf + ENTER (↵)       │
+│                                             │
+├─[ CONTROL DE COMANDOS ]─────────────────────┤
+│                                             │
+│  • Parar / Salir: CTRL + C / CTRL + D       │
+│  • Fix (algraf): Repara librerías .py       │
+│                                             │
+╰─────────────────────────────────────────────╯

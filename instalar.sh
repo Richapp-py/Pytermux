@@ -5,9 +5,10 @@
 
 set -u
 export PYTHONIOENCODING=utf-8
+AQUI="$(cd "$(dirname "$0")" && pwd)"
 
 C=$'\033[96m'; Y=$'\033[93m'; W=$'\033[97m'; S=$'\033[90m'
-G=$'\033[92m'; R=$'\033[91m'; B=$'\033[1m'; X=$'\033[0m'
+G=$'\033[92m'; R=$'\033[91m'; B=$'\033[1m'; D=$'\033[2m'; X=$'\033[0m'
 
 if [ -z "${PREFIX:-}" ]; then
     clear
@@ -15,41 +16,29 @@ if [ -z "${PREFIX:-}" ]; then
     exit 1
 fi
 
-E1="${S}·${X}"; E2="${S}·${X}"; E3="${S}·${X}"; E4="${S}·${X}"; E5="${S}·${X}"
+E1="·"; E2="·"; E3="·"; E4="·"; E5="·"
 ERRORES=""
 
 tput civis 2>/dev/null
 trap 'tput cnorm 2>/dev/null' EXIT
 
-dibujar_hud() {
+pintar() {
     local pct=$1 msg=$2 spin=$3
-    local llenos=$((pct / 5)) vacios=$((20 - pct / 5))
-    local barra_on barra_off
-    barra_on=$(printf "%${llenos}s" | tr ' ' '█')
-    barra_off=$(printf "%${vacios}s" | tr ' ' '░')
-    local msg_pad pct_pad
-    msg_pad=$(printf "%-33.33s" "$msg")
-    pct_pad=$(printf "%3s%%" "$pct")
+    local llenos=$((pct * 24 / 100)) vacios=$((24 - pct * 24 / 100))
+    local relleno
+    relleno=$(printf "%$((57 - 41 - ${#pct}))s" "")
 
-    clear
-    printf '%s\n' "${S}┌─[${R}● ${W}● ${R}●${S}]──────[ ${B}${C}⎚-⎚ Graff ${S}// ${W}INSTALLER${S} ]─────┐${X}"
-    printf '%s\n' "${S}│                                             │${X}"
-    printf '%s\n' "${S}│      ${B}${C}▪  ${W}I N S T A L A D O R   ${C}G R A F F  ${C}▪${S}  │${X}"
-    printf '%s\n' "${S}│         ${Y}DESPLIEGUE DE ENTORNO PYTHON${S}        │${X}"
-    printf '%s\n' "${S}│                                             │${X}"
-    printf '%s\n' "${S}│  ┌─ ${B}${Y}PROGRESO DE INSTALACIÓN${S} ─────────────┐  │${X}"
-    printf '%s\n' "${S}│  │  ${C}[${G}${barra_on}${S}${barra_off}${C}] ${B}${W}${pct_pad}${S}         │  │${X}"
-    printf '%s\n' "${S}│  │  ${C}${spin} ${W}${msg_pad}${S}  │  │${X}"
-    printf '%s\n' "${S}│  └───────────────────────────────────────┘  │${X}"
-    printf '%s\n' "${S}│                                             │${X}"
-    printf '%s\n' "${S}│  ┌─ ${B}${Y}ETAPAS DEL SISTEMA${S} ──────────────────┐  │${X}"
-    printf '%s\n' "${S}│  │  ${E1} ${C}[${W}01${C}] ${W}Repositorios Termux           ${S}│  │${X}"
-    printf '%s\n' "${S}│  │  ${E2} ${C}[${W}02${C}] ${W}Python 3 & Curl               ${S}│  │${X}"
-    printf '%s\n' "${S}│  │  ${E3} ${C}[${W}03${C}] ${W}Librerías (requests, rich)    ${S}│  │${X}"
-    printf '%s\n' "${S}│  │  ${E4} ${C}[${W}04${C}] ${W}Almacenamiento y Carpetas     ${S}│  │${X}"
-    printf '%s\n' "${S}│  │  ${E5} ${C}[${W}05${C}] ${W}Panel de Control (graf)       ${S}│  │${X}"
-    printf '%s\n' "${S}│  └───────────────────────────────────────┘  │${X}"
-    printf '%s\n' "${S}└─────────────────────────────────────────────┘${X}"
+    printf '\033[H'
+    sed \
+        -e "s|  E1 |  ${E1}  |" -e "s|  E2 |  ${E2}  |" -e "s|  E3 |  ${E3}  |" \
+        -e "s|  E4 |  ${E4}  |" -e "s|  E5 |  ${E5}  |" \
+        "$AQUI/hud.txt" |
+    sed \
+        -e "s|\[█*░*\]|[${G}$(printf "%${llenos}s" "" | tr ' ' '█')${X}${D}$(printf "%${vacios}s" "" | tr ' ' '░')${X}${C}]|" \
+        -e "s| 60%|$(printf '%4d' "$pct")%${X}|" \
+        -e "s|⠸ $|${C}${spin} ${X}|" \
+        -e "s|Instalando Python y librerías\.\.\.|${W}$(printf '%-32.32s' "$msg")${X}|"
+    printf '\n'
 }
 
 ejecutar_paso() {
@@ -62,91 +51,55 @@ ejecutar_paso() {
     local i=0 pct=$pct_ini
 
     while kill -0 "$pid" 2>/dev/null; do
-        dibujar_hud "$pct" "$texto" "${frames[$i]}"
+        pintar "$pct" "$texto" "${frames[$i]}"
         i=$(( (i + 1) % 10 ))
         [ "$pct" -lt $((pct_fin - 1)) ] && pct=$((pct + 1))
-        sleep 0.25
+        sleep 0.18
     done
     wait "$pid"
 }
 
-E1="${Y}▸${X}"
-ejecutar_paso 2 18 "Actualizando repositorios..." bash -c "yes | pkg update -y && yes | pkg upgrade -y"
-E1="${G}✔${X}"
+clear
+E1="${Y}▸"
+ejecutar_paso 2 20 "Actualizando repositorios..." bash -c "yes | pkg update -y && yes | pkg upgrade -y"
+E1="${G}✔"
 
-E2="${Y}▸${X}"
-ejecutar_paso 19 38 "Instalando Python y Curl..." bash -c "yes | pkg install -y python curl git"
+E2="${Y}▸"
+ejecutar_paso 21 45 "Instalando Python y Curl..." bash -c "yes | pkg install -y python curl git"
 command -v python >/dev/null 2>&1 || ERRORES="${ERRORES}python "
-E2="${G}✔${X}"
+E2="${G}✔"
 
-E3="${Y}▸${X}"
-ejecutar_paso 39 58 "Instalando librerías..." bash -c "python -m pip install -q --upgrade pip"
-mkdir -p "$HOME/.graf"
-if [ ! -f "$HOME/.graf/graf.py" ]; then
-    if [ -f ./graf.py ]; then
-        cp ./graf.py "$HOME/.graf/graf.py"
-    elif [ -n "${GRAF_REPO:-}" ]; then
-        curl -fsSL "$GRAF_REPO/graf.py" -o "$HOME/.graf/graf.py" 2>/dev/null
-    else
-        ERRORES="${ERRORES}graf.py "
-    fi
-fi
-python "$HOME/.graf/graf.py" --deps-auto 2>/dev/null || true
-E3="${G}✔${X}"
+E3="${Y}▸"
+ejecutar_paso 46 78 "Instalando librerías..." bash -c "curl -fsSL https://raw.githubusercontent.com/Richapp-py/Pytermux/main/requirements.txt -o /tmp/req.txt && python -m pip install -q --upgrade pip && python -m pip install -q -r /tmp/req.txt"
+E3="${G}✔"
 
-E4="${Y}▸${X}"
-dibujar_hud 72 "Solicitando permiso de archivos..." ⚡
+E4="${Y}▸"
+pintar 82 "Permiso de almacenamiento..." ⚡
 termux-setup-storage >/dev/null 2>&1
 for _ in 1 2 3 4 5 6 7 8 9 10; do [ -d /sdcard ] && break; sleep 1; done
 if [ -d /sdcard ]; then
-    for carpeta in Hits Combo Proxies "Pytermux" "Files py"; do
+    for carpeta in Hits Combo Proxies Pytermux "Files py"; do
         mkdir -p "/storage/emulated/0/$carpeta"
     done
 else
-    ERRORES="${ERRORES}permiso-archivos "
+    ERRORES="${ERRORES}permiso "
 fi
-dibujar_hud 80 "Carpetas creadas: Hits, Combo, Proxies..." ⚡
-sleep 0.6
-E4="${G}✔${X}"
+E4="${G}✔"
 
-E5="${Y}▸${X}"
-dibujar_hud 84 "Instalando panel y atajos..." ⚡
-python "$HOME/.graf/graf.py" --instalar >/dev/null 2>&1 || ERRORES="${ERRORES}panel "
-if [ -n "${GRAF_REPO:-}" ] && [ ! -f "/storage/emulated/0/Download/Pytermux/mantenimiento.sh" ]; then
-    mkdir -p "/storage/emulated/0/Download/Pytermux"
-    curl -fsSL "$GRAF_REPO/mantenimiento.sh" -o "/storage/emulated/0/Download/Pytermux/mantenimiento.sh" 2>/dev/null || true
-fi
-sleep 0.5
-E5="${G}✔${X}"
+E5="${Y}▸"
+ejecutar_paso 86 98 "Descargando Panel Graff..." bash -c "curl -fsSL https://raw.githubusercontent.com/Richapp-py/Pytermux/main/graf.py -o ~/.graf.py"
+grep -qxF 'alias graf="python ~/.graf.py"' ~/.bashrc 2>/dev/null || echo 'alias graf="python ~/.graf.py"' >> ~/.bashrc
+grep -qxF 'alias algraf="python ~/.graf.py --verificar"' ~/.bashrc 2>/dev/null || echo 'alias algraf="python ~/.graf.py --verificar"' >> ~/.bashrc
+E5="${G}✔"
 
-dibujar_hud 100 "Instalación completada." ✔
-sleep 0.4
+pintar 100 "Instalación completada." ✔
+sleep 0.8
 tput cnorm 2>/dev/null
 
-printf "\033[H\033[J"
-printf '%s\n' "${S}┌─[${B}${R}● ${W}● ${R}●${S}]──[ ${B}${C}⎚-⎚ Graff ${S}// ${W}SYSTEM CORE${S} ]───────┐${X}"
-printf '%s\n' "${S}│                                             │${X}"
-if [ -z "$ERRORES" ]; then
-    printf '%s\n' "${S}│      ${B}${G}▪  ${W}I N S T A L A C I Ó N   ${G}O K  ${G}▪${S}      │${X}"
-    printf '%s\n' "${S}│          ${Y}ENTORNO LISTO PARA OPERAR${S}          │${X}"
-else
-    printf '%s\n' "${S}│      ${B}${R}▪  ${W}F A L T Ó   A L G O  ${R}▪${S}            │${X}"
-    printf '%s\n' "${S}│       ${Y}Revisa: ${W}${ERRORES}${S}   │${X}"
-fi
-printf '%s\n' "${S}│                                             │${X}"
-printf '%s\n' "${S}│  ┌─ ${B}${Y}PASO FINAL (SI NO ABRE SOLO)${S} ────────┐  │${X}"
-printf '%s\n' "${S}│  │  ${C}1.${W} Copia y pega: ${B}${G}source ~/.bashrc${X}  ${S}│  │${X}"
-printf '%s\n' "${S}│  │     ${W}y toca ${B}${C}ENTER (↵)${X}     ${S}│  │${X}"
-printf '%s\n' "${S}│  │  ${C}2.${W} Y luego escribe: ${B}${C}graf${W} + ${B}${C}ENTER${X} ${S}│  │${X}"
-printf '%s\n' "${S}│  └───────────────────────────────────────┘  │${X}"
-printf '%s\n' "${S}│                                             │${X}"
-printf '%s\n' "${S}│  ┌─ ${B}${Y}CONTROL DE COMANDOS${S} ─────────────────┐  │${X}"
-printf '%s\n' "${S}│  │  ${C}• ${W}Parar / Salir: ${B}${R}CTRL + C${W} / ${R}CTRL + D${X} ${S}│  │${X}"
-printf '%s\n' "${S}│  │  ${C}• ${W}Fix (${B}${Y}algraf${W}): Repara librerías .py${S} │  │${X}"
-printf '%s\n' "${S}│  └───────────────────────────────────────┘  │${X}"
-printf '%s\n' "${S}└─────────────────────────────────────────────┘${X}"
-printf '%s\n' " ${Y}⚡ ${W}Abriendo Panel de Control en 3s...${X}"
+clear
+sed -e "s|^E1|${E1}|" "$AQUI/hud_final.txt" |
+sed -e "s|^E1|${E1}|"
+printf '\n %s\n' "${Y}⚡ ${W}Abriendo Panel de Control en 3s...${X}"
 
 sleep 3
-tput cnorm 2>/dev/null
 exec bash -ic "graf"
