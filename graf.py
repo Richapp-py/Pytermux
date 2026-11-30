@@ -1,6 +1,7 @@
-"""Gestor de scripts Python para PC y Termux — Tokyo Night + Fosforescente.
+"""Gestor de scripts Python para PC y Termux — Python Launcher v1.2.
 
 Uso: graf            (abre el menú)
+     graff           (alias alternativo)
      graf --instalar (repara carpetas, alias y lanzador)
      graf --verificar (audita e instala dependencias)
      graf --deps-auto (igual, sin pausas, para el instalador)
@@ -189,7 +190,7 @@ def menu(aviso: str = "") -> None:
             lineas = cabecera(frame)
             lineas += [
                 marco(f"{B}{PUR}◈  {WHT}P A N E L   {FOS}D E   {WHT}C O N T R O L  {PUR}◈{X}", 4),
-                marco(f"{AMB}TOKYO NEON EDITION {SL8}│ {CYN}{reloj}{X}", 7),
+                marco(f"{AMB}PYTHON LAUNCHER v1.2 {SL8}│ {CYN}{reloj}{X}", 6),
                 marco(),
                 sep("DIRECTORIOS DE TRABAJO"),
                 marco(),

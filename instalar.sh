@@ -1,19 +1,19 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Instalador del entorno Graff — Tema Tokyo Night + Fosforescente (45 cols centradas)
+# Instalador del entorno Graff — Python Launcher v1.2 (45 cols centradas)
 
 set -u
 export PYTHONIOENCODING=utf-8
 export GRAF_REPO="https://raw.githubusercontent.com/Richapp-py/Pytermux/main"
 AQUI="$(cd "$(dirname "$0")" && pwd)"
 
-# Paleta Tokyo Night + Verde Fosforescente Neón
-PNK=$'\033[38;5;211m'  # Rosa Neón (#f7768e)
-CYN=$'\033[38;5;117m'  # Cyan Eléctrico (#7dcfff)
-PUR=$'\033[38;5;141m'  # Púrpura Neón (#bb9af7)
-FOS=$'\033[38;5;118m'  # Verde Lima Fosforescente (#87ff00)
-AMB=$'\033[38;5;215m'  # Ámbar Dorado (#e0af68)
-SL8=$'\033[38;5;60m'   # Gris Pizarra bordes (#565f89)
-WHT=$'\033[38;5;253m'  # Blanco Hielo (#c0caf5)
+# Paleta Tokyo Night + Verde Lima Fosforescente Neón
+PNK=$'\033[38;5;211m'  # Rosa Neón
+CYN=$'\033[38;5;117m'  # Cyan Eléctrico
+PUR=$'\033[38;5;141m'  # Púrpura Neón
+FOS=$'\033[38;5;118m'  # Verde Lima Fosforescente
+AMB=$'\033[38;5;215m'  # Ámbar Dorado
+SL8=$'\033[38;5;60m'   # Gris Pizarra bordes
+WHT=$'\033[38;5;253m'  # Blanco Hielo
 RED=$'\033[38;5;203m'  # Rojo Neón
 B=$'\033[1m'
 X=$'\033[0m'
@@ -27,13 +27,12 @@ fi
 tput civis 2>/dev/null
 trap 'tput cnorm 2>/dev/null' EXIT
 
-# Calcular margen izquierdo dinámico para centrar bloque de 45 columnas
+# Margen izquierdo dinámico para centrar bloque de 45 columnas
 COLS=$(tput cols 2>/dev/null || echo 49)
 PAD_N=$(( (COLS - 45) / 2 ))
 [ "$PAD_N" -lt 2 ] && PAD_N=2
 PAD=$(printf "%${PAD_N}s" "")
 
-# Secuencia correlativa de LEDs [● ● ●]
 LEDS=(
   "${B}${RED}● ${SL8}○ ○${X}"
   "${B}${RED}● ${WHT}● ${SL8}○${X}"
@@ -57,10 +56,10 @@ pintar() {
     pct_pad=$(printf "%3d%%" "$pct")
 
     printf '\033[H\n\n'
-    echo -e "${PAD}${SL8}╭─[${led}${SL8}]──[ ${B}${PNK}⎚-⎚ Graff ${SL8}// ${CYN}TOKYO NEON${SL8} ]─╮${X}"
+    echo -e "${PAD}${SL8}╭─[${led}${SL8}]──[ ${B}${PNK}⎚-⎚ Graff ${SL8}// ${CYN}INSTALLER${SL8} ]──╮${X}"
     echo -e "${PAD}${SL8}│                                           │${X}"
     echo -e "${PAD}${SL8}│    ${B}${PUR}◈  ${WHT}I N S T A L A D O R   ${FOS}G R A F F  ${PUR}◈${SL8}    │${X}"
-    echo -e "${PAD}${SL8}│       ${AMB}DESPLIEGUE DE ENTORNO PYTHON${SL8}        │${X}"
+    echo -e "${PAD}${SL8}│        ${AMB}PYTHON LAUNCHER // v1.2${SL8}            │${X}"
     echo -e "${PAD}${SL8}│                                           │${X}"
     echo -e "${PAD}${SL8}├─[ ${B}${CYN}PROGRESO DE INSTALACIÓN${SL8} ]───────────────┤${X}"
     echo -e "${PAD}${SL8}│                                           │${X}"
@@ -73,7 +72,7 @@ pintar() {
     echo -e "${PAD}${SL8}│  ${E2}  ${PUR}[${WHT}02${PUR}] ${WHT}Python 3, Curl & Git           ${SL8}│${X}"
     echo -e "${PAD}${SL8}│  ${E3}  ${PUR}[${WHT}03${PUR}] ${WHT}Librerías (requests, rich)     ${SL8}│${X}"
     echo -e "${PAD}${SL8}│  ${E4}  ${PUR}[${WHT}04${PUR}] ${WHT}Almacenamiento y Carpetas      ${SL8}│${X}"
-    echo -e "${PAD}${SL8}│  ${E5}  ${PUR}[${WHT}05${PUR}] ${WHT}Panel de Control (graf)        ${SL8}│${X}"
+    echo -e "${PAD}${SL8}│  ${E5}  ${PUR}[${WHT}05${PUR}] ${WHT}Atajos y Panel (graf / graff)  ${SL8}│${X}"
     echo -e "${PAD}${SL8}│                                           │${X}"
     echo -e "${PAD}${SL8}╰───────────────────────────────────────────╯${X}"
 }
@@ -122,27 +121,31 @@ fi
 E4="${B}${FOS}✔${X}"
 
 E5="${AMB}▸${X}"
-ejecutar_paso 86 98 "Instalando Panel Graff..." bash -c "mkdir -p ~/.graf && if [ -f '$AQUI/graf.py' ]; then cp '$AQUI/graf.py' ~/.graf/graf.py; else curl -fsSL \"$GRAF_REPO/graf.py\" -o ~/.graf/graf.py; fi && python ~/.graf/graf.py --instalar"
+ejecutar_paso 86 98 "Activando alias y Panel Graff..." bash -c "mkdir -p ~/.graf && if [ -f '$AQUI/graf.py' ]; then cp '$AQUI/graf.py' ~/.graf/graf.py; else curl -fsSL \"$GRAF_REPO/graf.py\" -o ~/.graf/graf.py; fi && python ~/.graf/graf.py --instalar"
 grep -qxF 'alias graf="python ~/.graf/graf.py"' ~/.bashrc 2>/dev/null || echo 'alias graf="python ~/.graf/graf.py"' >> ~/.bashrc
 grep -qxF 'alias graff="python ~/.graf/graf.py"' ~/.bashrc 2>/dev/null || echo 'alias graff="python ~/.graf/graf.py"' >> ~/.bashrc
 grep -qxF 'alias algraf="python ~/.graf/graf.py --verificar"' ~/.bashrc 2>/dev/null || echo 'alias algraf="python ~/.graf/graf.py --verificar"' >> ~/.bashrc
+
+set +u
+source ~/.bashrc 2>/dev/null || true
+set -u
 E5="${B}${FOS}✔${X}"
 
-pintar 100 "Despliegue completado." "✔" "${LEDS[2]}"
+pintar 100 "Todo configurado con éxito." "✔" "${LEDS[2]}"
 sleep 0.9
 
-# Pantalla final centrada: espera acción manual del usuario (sin auto-arranque)
+# Cierre limpio: devuelve a la terminal normal para que el usuario escriba graf
 printf '\033[H\033[J\n\n'
 echo -e "${PAD}${SL8}╭─[${B}${RED}● ${WHT}● ${RED}●${SL8}]──[ ${B}${PNK}⎚-⎚ Graff ${SL8}// ${CYN}SYSTEM CORE${SL8} ]─╮${X}"
 echo -e "${PAD}${SL8}│                                           │${X}"
 echo -e "${PAD}${SL8}│     ${B}${FOS}◈  I N S T A L A C I Ó N   O K  ◈${SL8}     │${X}"
-echo -e "${PAD}${SL8}│         ${AMB}ENTORNO LISTO PARA OPERAR${SL8}         │${X}"
+echo -e "${PAD}${SL8}│         ${AMB}PYTHON LAUNCHER // v1.2${SL8}           │${X}"
 echo -e "${PAD}${SL8}│                                           │${X}"
-echo -e "${PAD}${SL8}├─[ ${B}${CYN}PASO FINAL (OBLIGATORIO)${SL8} ]──────────────┤${X}"
+echo -e "${PAD}${SL8}├─[ ${B}${CYN}ATAJOS ACTIVADOS EN AUTOMÁTICO${SL8} ]────────┤${X}"
 echo -e "${PAD}${SL8}│                                           │${X}"
-echo -e "${PAD}${SL8}│  ${PUR}1.${WHT} Copia y pega: ${B}${FOS}source ~/.bashrc${X}        ${SL8}│${X}"
-echo -e "${PAD}${SL8}│     ${WHT}y toca ${B}${CYN}ENTER (↵)${X}                      ${SL8}│${X}"
-echo -e "${PAD}${SL8}│  ${PUR}2.${WHT} Y luego escribe: ${B}${PNK}graf${WHT} + ${B}${CYN}ENTER (↵)${X}     ${SL8}│${X}"
+echo -e "${PAD}${SL8}│  ${FOS}✔ ${WHT}Configuración cargada (${SL8}bashrc listo${WHT})  ${SL8}│${X}"
+echo -e "${PAD}${SL8}│  ${PUR}▸ ${WHT}Escribe ${B}${FOS}graf${WHT} (o ${B}${FOS}graff${WHT}) + ${B}${CYN}ENTER (↵)${X}    ${SL8}│${X}"
+echo -e "${PAD}${SL8}│    ${WHT}para abrir tu Panel por primera vez.   ${SL8}│${X}"
 echo -e "${PAD}${SL8}│                                           │${X}"
 echo -e "${PAD}${SL8}├─[ ${B}${CYN}CONTROL DE COMANDOS${SL8} ]───────────────────┤${X}"
 echo -e "${PAD}${SL8}│                                           │${X}"
@@ -150,6 +153,6 @@ echo -e "${PAD}${SL8}│  ${PNK}• ${WHT}Parar / Salir: ${B}${RED}CTRL + C / CT
 echo -e "${PAD}${SL8}│  ${PNK}• ${WHT}Fix (${B}${FOS}algraf${WHT}): Repara librerías .py     ${SL8}│${X}"
 echo -e "${PAD}${SL8}│                                           │${X}"
 echo -e "${PAD}${SL8}╰───────────────────────────────────────────╯${X}"
-echo -e "\n${PAD}${B}${FOS}❯ ${WHT}Pega ${B}${FOS}source ~/.bashrc${WHT} y luego escribe ${B}${PNK}graf${X}\n"
+echo -e "\n${PAD}${B}${FOS}❯ ${WHT}Listo. Escribe ${B}${FOS}graf${WHT} y toca ${B}${CYN}ENTER (↵)${WHT}:${X}\n"
 
 tput cnorm 2>/dev/null
