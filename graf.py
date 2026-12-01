@@ -1,6 +1,6 @@
 """Gestor de scripts Python para PC y Termux — GRAFF // PY-ENGINE v1.2.
 
-Paleta: Deep Obsidian + Púrpura Eléctrico + Cyan Neón + Naranja Solar.
+Paleta: Gris Acero + Azul Pizarra + Celeste Humo (Opaco / Descansado).
 Uso: graf            (abre el menú)
      graff           (alias alternativo)
      graf --instalar (repara carpetas, alias y lanzador)
@@ -20,14 +20,13 @@ import sys
 import time
 from pathlib import Path
 
-# Paleta Deep Obsidian + Púrpura Eléctrico + Cyan Neón + Naranja Solar (ANSI 256)
-PUR = "\033[38;5;135m"  # Púrpura Eléctrico (#9d4edd - gráfica central / marca)
-LAV = "\033[38;5;183m"  # Lavanda Suave (etiquetas secundarias)
-CYN = "\033[38;5;45m"   # Cyan Eléctrico (#00e5ff - gráfica derecha / conteos)
-ORG = "\033[38;5;208m"  # Naranja Solar (#ff8c00 - badges / botones / prompt)
-IND = "\033[38;5;60m"   # Índigo Pizarra (bordes de contenedores)
-WHT = "\033[38;5;255m"  # Blanco Puro (títulos / valores)
-RED = "\033[38;5;196m"  # Rojo Neón (LEDs / Salir)
+# Paleta Opaca Azulada / Gris Acero (ANSI 256 colores - sin brillo agresivo)
+STL = "\033[38;5;67m"   # Azul Acero Opaco (#5f87af - marcos y bordes)
+ICE = "\033[38;5;110m"  # Azul Pizarra Suave (#87afd7 - acentos principales)
+MIST = "\033[38;5;152m" # Celeste Humo Mate (#afd7d7 - textos y conteos)
+SL8 = "\033[38;5;243m"  # Gris Grafito Mate (etiquetas secundarias)
+AMB = "\033[38;5;179m"  # Arena / Ámbar Apagado (#d7af5f - avisos suaves)
+WHT = "\033[38;5;252m"  # Blanco Humo Mate (#d0d0d0)
 B = "\033[1m"
 X = "\033[0m"
 
@@ -35,12 +34,12 @@ ANCHO = 45
 DENTRO = ANCHO - 2
 
 LEDS = [
-    f"{B}{RED}● {IND}○ ○{X}",
-    f"{B}{RED}● {WHT}● {IND}○{X}",
-    f"{B}{RED}● {WHT}● {RED}●{X}",
-    f"{IND}○ {B}{WHT}● {RED}●{X}",
-    f"{IND}○ ○ {B}{RED}●{X}",
-    f"{IND}○ ○ ○{X}",
+    f"{B}{ICE}● {SL8}○ ○{X}",
+    f"{B}{ICE}● {WHT}● {SL8}○{X}",
+    f"{B}{ICE}● {WHT}● {ICE}●{X}",
+    f"{SL8}○ {B}{WHT}● {ICE}●{X}",
+    f"{SL8}○ ○ {B}{ICE}●{X}",
+    f"{SL8}○ ○ ○{X}",
 ]
 
 ONDAS = [
@@ -106,33 +105,33 @@ def visible(texto: str) -> int:
 
 def marco(interior: str = "", sangria: int = 0) -> str:
     relleno = max(0, DENTRO - sangria - visible(interior))
-    return f"{IND}│{X}{' ' * sangria}{interior}{' ' * relleno}{IND}│{X}"
+    return f"{STL}│{X}{' ' * sangria}{interior}{' ' * relleno}{STL}│{X}"
 
 
 def sep(titulo: str = "") -> str:
     if not titulo:
-        return f"{IND}├{'─' * DENTRO}┤{X}"
-    bloque = f"─[ {B}{CYN}{titulo}{IND} ]"
+        return f"{STL}├{'─' * DENTRO}┤{X}"
+    bloque = f"─[ {B}{ICE}{titulo}{STL} ]"
     relleno = max(0, DENTRO - visible(bloque))
-    return f"{IND}├{bloque}{'─' * relleno}┤{X}"
+    return f"{STL}├{bloque}{'─' * relleno}┤{X}"
 
 
 def barra(pct: int, ancho: int = 20) -> str:
     llenos = min(ancho, max(0, pct * ancho // 100))
-    return f"{PUR}[{B}{CYN}{'█' * llenos}{X}{IND}{'░' * (ancho - llenos)}{PUR}]{X}"
+    return f"{STL}[{B}{ICE}{'━' * llenos}{X}{SL8}{'┄' * (ancho - llenos)}{STL}]{X}"
 
 
 def cabecera(frame: int = 2) -> list[str]:
     led = LEDS[frame % len(LEDS)]
     return [
-        f"{IND}┌─[{led}{IND}]──[ {B}{PUR}>> GRAFF {IND}// {CYN}PY-ENGINE {IND}]───┐{X}",
+        f"{STL}┌─[{led}{STL}]──[ {B}{ICE}>> GRAFF {STL}// {MIST}PY-ENGINE {STL}]───┐{X}",
         marco(),
     ]
 
 
 def dibujar_pantalla(lineas: list[str]) -> None:
     pad = margen_izq()
-    bloque = "\n".join(f"{pad}{linea}" for linea in lineas)
+    bloque = "\n".join(f"{pad}{linea}\033[K" for linea in lineas)
     sys.stdout.write("\033[H\n\n" + bloque + "\n")
     sys.stdout.flush()
 
@@ -155,7 +154,7 @@ def leer(render) -> str:
             while True:
                 render(frame, buffer)
                 frame += 1
-                if select.select([sys.stdin], [], [], 0.22)[0]:
+                if select.select([sys.stdin], [], [], 0.55)[0]:
                     tecla = sys.stdin.read(1)
                     if tecla in ("", "\n", "\r"):
                         if tecla == "":
@@ -190,11 +189,11 @@ def total_scripts_global() -> int:
 
 def contar(ruta: Path) -> str:
     if not ruta.exists():
-        return f"{RED}no existe{X}"
+        return f"{AMB}no existe{X}"
     total = sum(1 for f in ruta.iterdir() if f.suffix.lower() == ".py")
     if total == 0:
-        return f"{IND}00 vacio{X}"
-    return f"{B}{CYN}{total:02d} scripts{X}"
+        return f"{SL8}00 vacio{X}"
+    return f"{B}{MIST}{total:02d} scripts{X}"
 
 
 def menu(aviso: str = "") -> None:
@@ -209,13 +208,13 @@ def menu(aviso: str = "") -> None:
 
             lineas = cabecera(frame)
             lineas += [
-                marco(f"{B}{PUR}*  {WHT}P A N E L   {ORG}D E   {WHT}C O N T R O L  {PUR}*{X}", 4),
-                marco(f"{LAV}PY-ENGINE v1.2 {IND}│ {B}{CYN}{reloj}{X}", 9),
+                marco(f"{B}{ICE}*  {WHT}P A N E L   {MIST}D E   {WHT}C O N T R O L  {ICE}*{X}", 4),
+                marco(f"{SL8}PY-ENGINE v1.2 {STL}│ {B}{MIST}{reloj}{X}", 9),
                 marco(),
                 sep("TELEMETRIA & ACTIVIDAD"),
                 marco(),
-                marco(f"{B}{PUR}{onda[:8]}{CYN}{onda[8:]}{X}   {B}{WHT}{tot_py:02d} SCRIPTS .PY{X}", 2),
-                marco(f"{LAV}MODO: {B}{ORG}NEON DARK{X}  {IND}│  {LAV}CORE: {B}{CYN}ONLINE{X}", 2),
+                marco(f"{STL}{onda[:8]}{ICE}{onda[8:]}{X}   {B}{WHT}{tot_py:02d} SCRIPTS .PY{X}", 2),
+                marco(f"{SL8}TEMA: {MIST}STEEL BLUE{X} {STL}│ {SL8}CORE: {B}{ICE}ONLINE{X}", 2),
                 marco(),
                 sep("DIRECTORIOS DE TRABAJO"),
                 marco(),
@@ -224,20 +223,20 @@ def menu(aviso: str = "") -> None:
                 nombre_dir, ruta_dir = CARPETAS[clave]
                 etiqueta = nombre_dir[:20].ljust(20)
                 lineas.append(
-                    marco(f"{B}{ORG}[{WHT}{int(clave):02d}{ORG}]{X} {WHT}{etiqueta} {contar(ruta_dir)}", 2)
+                    marco(f"{B}{ICE}[{WHT}{int(clave):02d}{ICE}]{X} {WHT}{etiqueta} {contar(ruta_dir)}", 2)
                 )
 
             lineas += [
                 marco(),
                 sep("ACCIONES & SISTEMA"),
                 marco(),
-                marco(f"{B}{PUR}[{WHT}09{PUR}]{X} {WHT}Auditar Librerias   {B}{RED}[{WHT}00{RED}]{X} {LAV}Salir{X}", 2),
+                marco(f"{B}{ICE}[{WHT}09{ICE}]{X} {MIST}Auditar Librerias   {B}{AMB}[{WHT}00{AMB}]{X} {SL8}Salir{X}", 2),
                 marco(),
-                f"{IND}└{'─' * DENTRO}┘{X}",
-                f" {B}{ORG}❯ {WHT}Opcion {PUR}[{WHT}{rango_txt} / 9 / 0{PUR}]{WHT}: {B}{CYN}{buffer}{ORG}█{X}" + " " * (8 - len(buffer)),
+                f"{STL}└{'─' * DENTRO}┘{X}",
+                f" {B}{ICE}❯ {WHT}Opcion {STL}[{WHT}{rango_txt} / 9 / 0{STL}]{WHT}: {B}{MIST}{buffer}{ICE}█{X}" + " " * (8 - len(buffer)),
             ]
             if aviso:
-                lineas.append(f" {RED}! {aviso}{X}" + " " * max(0, 40 - len(aviso)))
+                lineas.append(f" {AMB}! {aviso}{X}" + " " * max(0, 40 - len(aviso)))
             dibujar_pantalla(lineas)
 
         opcion = leer(render)
@@ -267,25 +266,25 @@ def listar(titulo: str, ruta: Path) -> str:
 
         def render(frame: int, buffer: str) -> None:
             lineas = cabecera(frame)
-            lineas[1] = marco(f"{B}{ORG}* {titulo.upper()} *{X}", max(1, (DENTRO - len(titulo) - 4) // 2))
+            lineas[1] = marco(f"{B}{ICE}* {titulo.upper()} *{X}", max(1, (DENTRO - len(titulo) - 4) // 2))
             lineas += [marco(), sep(f"SCRIPTS ({len(archivos):02d})"), marco()]
             if archivos:
                 for numero, archivo in enumerate(archivos, 1):
                     nombre = archivo.name if len(archivo.name) <= 30 else archivo.name[:27] + "..."
-                    lineas.append(marco(f"{B}{ORG}[{WHT}{numero:02d}{ORG}]{X} {WHT}{nombre}{X}", 2))
+                    lineas.append(marco(f"{B}{ICE}[{WHT}{numero:02d}{ICE}]{X} {MIST}{nombre}{X}", 2))
             else:
-                lineas.append(marco(f"{LAV}No hay scripts .py en esta carpeta{X}", 2))
+                lineas.append(marco(f"{SL8}No hay scripts .py en esta carpeta{X}", 2))
             lineas += [
                 marco(),
                 sep("NAVEGACION"),
                 marco(),
-                marco(f"{B}{RED}[{WHT}00{RED}]{X} {WHT}Volver atras   {B}{CYN}[{WHT}R{CYN}]{X} {WHT}Recargar{X}", 2),
+                marco(f"{B}{AMB}[{WHT}00{AMB}]{X} {MIST}Volver atras   {B}{ICE}[{WHT}R{ICE}]{X} {MIST}Recargar{X}", 2),
                 marco(),
-                f"{IND}└{'─' * DENTRO}┘{X}",
-                f" {B}{ORG}❯ {WHT}Script {PUR}[{WHT}0-{len(archivos)}{PUR}]{WHT}: {B}{CYN}{buffer}{ORG}█{X}" + " " * (14 - len(str(len(archivos))) - len(buffer)),
+                f"{STL}└{'─' * DENTRO}┘{X}",
+                f" {B}{ICE}❯ {WHT}Script {STL}[{WHT}0-{len(archivos)}{STL}]{WHT}: {B}{MIST}{buffer}{ICE}█{X}" + " " * (14 - len(str(len(archivos))) - len(buffer)),
             ]
             if aviso:
-                lineas.append(f" {RED}! {aviso}{X}" + " " * max(0, 40 - len(aviso)))
+                lineas.append(f" {AMB}! {aviso}{X}" + " " * max(0, 40 - len(aviso)))
             dibujar_pantalla(lineas)
 
         eleccion = leer(render)
@@ -304,15 +303,15 @@ def ejecutar(script: Path) -> None:
     os.system("clear")
     pad = margen_izq()
     print("\n")
-    print(f"{pad}{IND}┌─[{LEDS[2]}{IND}]──[ {B}{PUR}>> GRAFF {IND}// {CYN}EXECUTION {IND}]───┐{X}")
-    print(f"{pad}{marco(f'{B}{ORG}> EJECUTANDO:{X} {WHT}{script.name[:26]}{X}', 1)}")
-    print(f"{pad}{IND}└{'─' * DENTRO}┘{X}\n")
+    print(f"{pad}{STL}┌─[{LEDS[2]}{STL}]──[ {B}{ICE}>> GRAFF {STL}// {MIST}EXECUTION {STL}]───┐{X}")
+    print(f"{pad}{marco(f'{B}{ICE}> EJECUTANDO:{X} {WHT}{script.name[:26]}{X}', 1)}")
+    print(f"{pad}{STL}└{'─' * DENTRO}┘{X}\n")
     try:
         subprocess.run([sys.executable, str(script)], cwd=str(script.parent))
     except KeyboardInterrupt:
-        print(f"\n{ORG}! Ejecucion detenida por usuario.{X}")
-    print(f"\n{IND}{'─' * ANCHO}{X}")
-    input(f"{B}{CYN}✔ Finalizado. {WHT}Presiona Enter para volver...{X}")
+        print(f"\n{AMB}! Ejecucion detenida por usuario.{X}")
+    print(f"\n{STL}{'─' * ANCHO}{X}")
+    input(f"{B}{ICE}+ Finalizado. {WHT}Presiona Enter para volver...{X}")
 
 
 def falta(importacion: str) -> bool:
@@ -330,17 +329,17 @@ def falta(importacion: str) -> bool:
 def hud(frame: int, total: int, listos: int, faltan: int, pct: int, conteo: str,
         mensaje: str, historial: list[tuple[str, str]]) -> list[str]:
     lineas = cabecera(frame)
-    lineas[1] = marco(f"{B}{ORG}* DEPENDENCIAS DE PYTHON *{X}", 8)
+    lineas[1] = marco(f"{B}{ICE}* DEPENDENCIAS DE PYTHON *{X}", 8)
     lineas += [
         marco(),
         sep("AUDITORIA DE PAQUETES"),
         marco(),
-        marco(f"{WHT}Total: {PUR}{total:02d} {IND}│ {WHT}Listos: {B}{CYN}{listos:02d}{X} {IND}│ {WHT}Faltan: {ORG}{faltan:02d}{X}", 2),
+        marco(f"{WHT}Total: {MIST}{total:02d} {STL}│ {WHT}Listos: {B}{ICE}{listos:02d}{X} {STL}│ {WHT}Faltan: {AMB}{faltan:02d}{X}", 2),
         marco(),
         sep("PROGRESO EN VIVO"),
         marco(),
-        marco(f"{barra(pct)} {B}{WHT}{pct:3d}% {LAV}{conteo}{X}", 2),
-        marco(f"{CYN}{mensaje[:36]}{X}", 2),
+        marco(f"{barra(pct)} {B}{WHT}{pct:3d}% {SL8}{conteo}{X}", 2),
+        marco(f"{MIST}{mensaje[:36]}{X}", 2),
         marco(),
         sep("ULTIMOS PROCESADOS"),
     ]
@@ -349,13 +348,13 @@ def hud(frame: int, total: int, listos: int, faltan: int, pct: int, conteo: str,
             lineas.append(marco())
             continue
         if etiqueta == "OK":
-            icono, orden = f"{B}{CYN}✔{X}", f"{B}{CYN}[OK]{X}"
+            icono, orden = f"{B}{ICE}+{X}", f"{B}{ICE}[OK]{X}"
         elif etiqueta == "ERR":
-            icono, orden = f"{RED}✖{X}", f"{RED}[ERROR]{X}"
+            icono, orden = f"{AMB}!{X}", f"{AMB}[ERROR]{X}"
         else:
-            icono, orden = f"{ORG}▸{X}", f"{ORG}[INSTALANDO]{X}"
+            icono, orden = f"{MIST}>{X}", f"{MIST}[INSTALANDO]{X}"
         lineas.append(marco(f"{icono} {WHT}{nombre[:20].ljust(20)} {orden}", 2))
-    lineas += [marco(), f"{IND}└{'─' * DENTRO}┘{X}"]
+    lineas += [marco(), f"{STL}└{'─' * DENTRO}┘{X}"]
     return lineas
 
 
@@ -376,7 +375,7 @@ def dependencias(automatico: bool = False) -> None:
             dibujar_pantalla(hud(
                 indice, total, indice - len(faltantes), len(faltantes), pct,
                 f"({indice}/{total})", f"Validando {pip_nombre}...", historial))
-            time.sleep(0.04)
+            time.sleep(0.03)
 
         if not faltantes:
             dibujar_pantalla(hud(
@@ -386,7 +385,7 @@ def dependencias(automatico: bool = False) -> None:
                 dibujar_pantalla(hud(
                     segundos, total, total - len(faltantes), len(faltantes), 0,
                     f"(0/{len(faltantes)})", f"Auto-instalando en {segundos}s...", historial))
-                time.sleep(0.8)
+                time.sleep(0.7)
 
             instalados = 0
             for indice, (pip_nombre, _) in enumerate(faltantes, 1):
@@ -402,7 +401,7 @@ def dependencias(automatico: bool = False) -> None:
                         f"({indice}/{len(faltantes)})", f"{GIRO[frame % 4]} Instalando {pip_nombre}...",
                         historial + [(pip_nombre, "RUN")]))
                     frame += 1
-                    time.sleep(0.16)
+                    time.sleep(0.30)
                 historial.append((pip_nombre, "OK" if proceso.returncode == 0 else "ERR"))
                 instalados += 1 if proceso.returncode == 0 else 0
 
@@ -414,7 +413,7 @@ def dependencias(automatico: bool = False) -> None:
 
     if not automatico:
         pad = margen_izq()
-        input(f"\n{pad}{B}{CYN}✔ {WHT}Presiona Enter para volver...{X}")
+        input(f"\n{pad}{B}{ICE}+ {WHT}Presiona Enter para volver...{X}")
 
 
 def crear_carpetas() -> list[Path]:
@@ -424,7 +423,7 @@ def crear_carpetas() -> list[Path]:
             ruta.mkdir(parents=True, exist_ok=True)
             creadas.append(ruta)
         except OSError as error:
-            print(f"  ✖ {ruta}: {error}")
+            print(f"  ! {ruta}: {error}")
     return creadas
 
 
