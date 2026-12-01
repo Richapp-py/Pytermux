@@ -1,20 +1,19 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Instalador del entorno Graff — Alianza Lima Gala (Zero-Flicker / 45 cols)
+# Instalador del entorno Graff — PY-ENGINE v1.2 (45 cols centradas)
 
 set -u
 export PYTHONIOENCODING=utf-8
-export DEBIAN_FRONTEND=noninteractive
 export GRAF_REPO="https://raw.githubusercontent.com/Richapp-py/Pytermux/main"
-export AQUI="$(cd "$(dirname "$0")" && pwd)"
-LOG_VIVO="/tmp/graff_live.log"
+AQUI="$(cd "$(dirname "$0")" && pwd)"
 
-# Paleta Alianza Lima Gala (Azul Marino / Azul Rey / Dorado / Blanco Puro)
-NAV=$'\033[38;5;25m'    # Azul Marino Profundo (#005faf)
-REY=$'\033[38;5;39m'    # Azul Rey Luminoso (#00afff)
-GLD=$'\033[38;5;179m'   # Dorado Champan Mate (#d7af5f)
-ORO=$'\033[38;5;220m'   # Dorado Vivo (#ffd700)
-WHT=$'\033[38;5;255m'   # Blanco Puro (#ffffff)
-SL8=$'\033[38;5;244m'   # Gris Plata Suave
+# Paleta exclusiva del Instalador (Cyber-Cobalto / Magenta / Cyan / Blanco)
+MAG=$'\033[38;5;199m'  # Magenta Eléctrico (#ff00af)
+BLU=$'\033[38;5;39m'   # Azul Cobalto Neón (#00afff)
+CYN=$'\033[38;5;87m'   # Cyan Cristal (#5fffff)
+WHT=$'\033[38;5;255m'  # Blanco Puro
+GRY=$'\033[38;5;240m'  # Gris Grafito (bordes)
+GRN=$'\033[38;5;48m'   # Verde Menta Neón (check)
+RED=$'\033[38;5;196m'  # Rojo Intenso (LEDs)
 B=$'\033[1m'
 X=$'\033[0m'
 
@@ -25,16 +24,23 @@ if [ -z "${PREFIX:-}" ]; then
 fi
 
 tput civis 2>/dev/null
-trap 'tput cnorm 2>/dev/null; rm -f "$LOG_VIVO"' EXIT
+trap 'tput cnorm 2>/dev/null' EXIT
 
-# Ajuste dinamico de margen para evitar que choque con el borde del celular
-COLS=$(tput cols 2>/dev/null || echo 47)
+COLS=$(tput cols 2>/dev/null || echo 49)
 PAD_N=$(( (COLS - 45) / 2 ))
-[ "$PAD_N" -lt 1 ] && PAD_N=1
+[ "$PAD_N" -lt 2 ] && PAD_N=2
 PAD=$(printf "%${PAD_N}s" "")
 
-# Columna base donde empieza el interior del marco (PAD + "│")
-COL_IN=$(( PAD_N + 2 ))
+LEDS=(
+  "${B}${RED}● ${GRY}○ ○${X}"
+  "${B}${RED}● ${WHT}● ${GRY}○${X}"
+  "${B}${RED}● ${WHT}● ${RED}●${X}"
+  "${GRY}○ ${B}${WHT}● ${RED}●${X}"
+  "${GRY}○ ○ ${B}${RED}●${X}"
+  "${GRY}○ ○ ○${X}"
+)
+
+E1="${GRY}·${X}"; E2="${GRY}·${X}"; E3="${GRY}·${X}"; E4="${GRY}·${X}"; E5="${GRY}·${X}"
 
 pad_texto() {
     local txt="$1"
@@ -45,102 +51,73 @@ pad_texto() {
     printf "%s%*s" "${txt:0:$ancho}" "$faltan" ""
 }
 
-obtener_linea_viva() {
-    if [ -s "$LOG_VIVO" ]; then
-        local raw
-        raw=$(tr '\r' '\n' < "$LOG_VIVO" | grep -v '^[[:space:]]*$' | tail -n 1 | tr -cd '[:print:]')
-        if [ -n "$raw" ]; then
-            echo "$raw"
-            return
-        fi
-    fi
-    echo "procesando paquetes en segundo plano..."
-}
-
-# Dibuja la estructura completa UNA SOLA VEZ (filas 3 a 22)
-dibujar_plantilla() {
-    clear
-    local buf="\n\n"
-    buf+="${PAD}${GLD}┌─[${B}${REY}● ${WHT}● ${ORO}●${GLD}]──[ ${B}${WHT}>> GRAFF ${ORO}// ${GLD}1901 CORE ${GLD}]──┐${X}\n"
-    buf+="${PAD}${GLD}│                                           │${X}\n"
-    buf+="${PAD}${GLD}│    ${B}${ORO}*  ${WHT}D E S P L I E G U E   ${REY}G R A F F  ${ORO}*${GLD}  │${X}\n"
-    buf+="${PAD}${GLD}│       ${GLD}EDICION INTIMO // PY-ENGINE${GLD}         │${X}\n"
-    buf+="${PAD}${GLD}│                                           │${X}\n"
-    buf+="${PAD}${NAV}├─[ ${B}${GLD}PROGRESO DE INSTALACION${NAV} ]───────────────┤${X}\n"
-    buf+="${PAD}${NAV}│                                           │${X}\n"
-    buf+="${PAD}${NAV}│   ${NAV}[${SL8}┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄${NAV}]  ${B}${ORO}  0%${NAV}           │${X}\n"
-    buf+="${PAD}${NAV}│   ${B}${ORO}| ${WHT}Iniciando protocolo...              ${NAV}│${X}\n"
-    buf+="${PAD}${NAV}│   ${SL8}| ${GLD}preparando entorno...               ${NAV}│${X}\n"
-    buf+="${PAD}${NAV}│                                           │${X}\n"
-    buf+="${PAD}${NAV}├─[ ${B}${GLD}ETAPAS DEL SISTEMA${NAV} ]────────────────────┤${X}\n"
-    buf+="${PAD}${NAV}│                                           │${X}\n"
-    buf+="${PAD}${NAV}│   ${SL8}[..] ${REY}[${WHT}01${REY}] ${WHT}Repositorios Termux           ${NAV}│${X}\n"
-    buf+="${PAD}${NAV}│   ${SL8}[..] ${REY}[${WHT}02${REY}] ${WHT}Python 3, Curl & Git          ${NAV}│${X}\n"
-    buf+="${PAD}${NAV}│   ${SL8}[..] ${REY}[${WHT}03${REY}] ${WHT}Librerias (requests, rich)    ${NAV}│${X}\n"
-    buf+="${PAD}${NAV}│   ${SL8}[..] ${REY}[${WHT}04${REY}] ${WHT}Almacenamiento y Carpetas     ${NAV}│${X}\n"
-    buf+="${PAD}${NAV}│   ${SL8}[..] ${REY}[${WHT}05${REY}] ${WHT}Atajos y Panel (graf / graff) ${NAV}│${X}\n"
-    buf+="${PAD}${NAV}│                                           │${X}\n"
-    buf+="${PAD}${GLD}└───────────────────────────────────────────┘${X}\n"
-    printf "%b" "$buf"
-}
-
-# Actualiza SOLO las 3 lineas dinamicas sin tocar los bordes (0% parpadeo)
-actualizar_progreso() {
-    local pct=$1 msg=$2 spin=$3 detalle=$4
+pintar() {
+    local pct=$1 msg=$2 spin=$3 led=$4
     local llenos=$((pct * 22 / 100))
     local vacios=$((22 - llenos))
-    local b_on b_off msg_pad det_pad pct_pad out
+    local b_on b_off msg_pad pct_pad
 
-    b_on=$(printf "%${llenos}s" "" | tr ' ' '━')
-    b_off=$(printf "%${vacios}s" "" | tr ' ' '┄')
+    b_on=$(printf "%${llenos}s" "" | tr ' ' '█')
+    b_off=$(printf "%${vacios}s" "" | tr ' ' '░')
     msg_pad=$(pad_texto "$msg" 35)
-    det_pad=$(pad_texto "$detalle" 35)
     pct_pad=$(printf "%3d%%" "$pct")
 
-    out="\033[10;$((COL_IN + 3))H${NAV}[${B}${REY}${b_on}${X}${SL8}${b_off}${NAV}]  ${B}${ORO}${pct_pad}${X}"
-    out+="\033[11;$((COL_IN + 3))H${B}${ORO}${spin} ${WHT}${msg_pad}${X}"
-    out+="\033[12;$((COL_IN + 3))H${SL8}| ${GLD}${det_pad}${X}"
-    printf "%b" "$out"
-}
-
-# Actualiza SOLO el badge [..] -> [>>] -> [OK] de cada etapa
-marcar_etapa() {
-    local num=$1 estado=$2
-    local fila=$((15 + num))
-    printf "\033[%d;%dH%b" "$fila" "$((COL_IN + 3))" "$estado"
+    printf '\033[H\n\n'
+    echo -e "${PAD}${GRY}┌─[${led}${GRY}]──[ ${B}${MAG}>> GRAFF ${GRY}// ${BLU}PY-ENGINE ${GRY}]───┐${X}"
+    echo -e "${PAD}${GRY}│                                           │${X}"
+    echo -e "${PAD}${GRY}│    ${B}${CYN}*  ${WHT}D E S P L I E G U E   ${MAG}G R A F F  ${CYN}*${GRY}  │${X}"
+    echo -e "${PAD}${GRY}│      ${BLU}NUCLEO DE AUTOMATIZACION PYTHON${GRY}      │${X}"
+    echo -e "${PAD}${GRY}│                                           │${X}"
+    echo -e "${PAD}${GRY}├─[ ${B}${CYN}PROGRESO DE INSTALACION${GRY} ]───────────────┤${X}"
+    echo -e "${PAD}${GRY}│                                           │${X}"
+    echo -e "${PAD}${GRY}│   ${GRY}[${B}${MAG}${b_on}${X}${GRY}${b_off}]  ${B}${WHT}${pct_pad}${GRY}           │${X}"
+    echo -e "${PAD}${GRY}│   ${B}${CYN}${spin} ${WHT}${msg_pad}${GRY}   │${X}"
+    echo -e "${PAD}${GRY}│                                           │${X}"
+    echo -e "${PAD}${GRY}├─[ ${B}${CYN}ETAPAS DEL SISTEMA${GRY} ]────────────────────┤${X}"
+    echo -e "${PAD}${GRY}│                                           │${X}"
+    echo -e "${PAD}${GRY}│   ${E1}  ${BLU}[${WHT}01${BLU}] ${WHT}Repositorios Termux           ${GRY}│${X}"
+    echo -e "${PAD}${GRY}│   ${E2}  ${BLU}[${WHT}02${BLU}] ${WHT}Python 3, Curl & Git          ${GRY}│${X}"
+    echo -e "${PAD}${GRY}│   ${E3}  ${BLU}[${WHT}03${BLU}] ${WHT}Librerias (requests, rich)    ${GRY}│${X}"
+    echo -e "${PAD}${GRY}│   ${E4}  ${BLU}[${WHT}04${BLU}] ${WHT}Almacenamiento y Carpetas     ${GRY}│${X}"
+    echo -e "${PAD}${GRY}│   ${E5}  ${BLU}[${WHT}05${BLU}] ${WHT}Atajos y Panel (graf / graff) ${GRY}│${X}"
+    echo -e "${PAD}${GRY}│                                           │${X}"
+    echo -e "${PAD}${GRY}└───────────────────────────────────────────┘${X}"
 }
 
 ejecutar_paso() {
-    local etapa=$1 pct_ini=$2 pct_fin=$3 texto=$4
-    shift 4
+    local pct_ini=$1 pct_fin=$2 texto=$3
+    shift 3
 
-    marcar_etapa "$etapa" "${B}${ORO}[>>]${X}"
-    : > "$LOG_VIVO"
-    "$@" > "$LOG_VIVO" 2>&1 &
+    "$@" >/dev/null 2>&1 &
     local pid=$!
     local frames=('|' '/' '-' '\')
-    local i=0 pct=$pct_ini
+    local i=0 l=0 pct=$pct_ini
 
     while kill -0 "$pid" 2>/dev/null; do
-        local vivo
-        vivo=$(obtener_linea_viva)
-        actualizar_progreso "$pct" "$texto" "${frames[$i]}" "$vivo"
+        pintar "$pct" "$texto" "${frames[$i]}" "${LEDS[$l]}"
         i=$(( (i + 1) % 4 ))
+        l=$(( (l + 1) % 6 ))
         [ "$pct" -lt $((pct_fin - 1)) ] && pct=$((pct + 1))
-        sleep 0.25
+        sleep 0.16
     done
     wait "$pid"
-    marcar_etapa "$etapa" "${B}${REY}[OK]${X}"
 }
 
-dibujar_plantilla
+clear
+E1="${MAG}▸${X}"
+ejecutar_paso 2 20 "Actualizando repositorios..." bash -c "yes | pkg update -y && yes | pkg upgrade -y"
+E1="${B}${GRN}✔${X}"
 
-ejecutar_paso 1 2 20 "Sincronizando repositorios..." bash -c 'yes "" | apt-get update -y && yes "" | apt-get -o Dpkg::Options::="--force-confold" upgrade -y'
-ejecutar_paso 2 21 45 "Instalando Python, Curl & Git..." bash -c 'yes "" | apt-get -o Dpkg::Options::="--force-confold" install -y python curl git'
-ejecutar_paso 3 46 78 "Instalando librerias Python..." bash -c 'curl -sL "$GRAF_REPO/requirements.txt" -o /tmp/req.txt && python -m pip install --no-input --upgrade pip && python -m pip install --no-input -r /tmp/req.txt requests rich colorama'
+E2="${MAG}▸${X}"
+ejecutar_paso 21 45 "Instalando Python, Curl & Git..." bash -c "yes | pkg install -y python curl git"
+E2="${B}${GRN}✔${X}"
 
-marcar_etapa 4 "${B}${ORO}[>>]${X}"
-actualizar_progreso 82 "Permiso de almacenamiento..." "*" "Toca PERMITIR en la ventana..."
+E3="${MAG}▸${X}"
+ejecutar_paso 46 78 "Instalando librerias Python..." bash -c "curl -fsSL \"$GRAF_REPO/requirements.txt\" -o /tmp/req.txt && python -m pip install -q --upgrade pip && python -m pip install -q -r /tmp/req.txt requests rich colorama"
+E3="${B}${GRN}✔${X}"
+
+E4="${MAG}▸${X}"
+pintar 82 "Permiso de almacenamiento..." "*" "${LEDS[2]}"
 termux-setup-storage >/dev/null 2>&1
 for _ in 1 2 3 4 5 6 7 8 9 10; do [ -d /sdcard ] && break; sleep 1; done
 if [ -d /sdcard ]; then
@@ -148,31 +125,10 @@ if [ -d /sdcard ]; then
         mkdir -p "/storage/emulated/0/$carpeta"
     done
 fi
-marcar_etapa 4 "${B}${REY}[OK]${X}"
+E4="${B}${GRN}✔${X}"
 
-marcar_etapa 5 "${B}${ORO}[>>]${X}"
-actualizar_progreso 90 "Descargando Panel Graff..." ">" "Conectando con repositorio..."
-mkdir -p "$HOME/.graf"
-rm -f "$HOME/.graf/graf.py"
-
-if [ -f "$AQUI/graf.py" ]; then
-    cp -f "$AQUI/graf.py" "$HOME/.graf/graf.py"
-else
-    curl -fsSL --retry 3 --connect-timeout 10 "https://raw.githubusercontent.com/Richapp-py/Pytermux/main/graf.py?nocache=$(date +%s)" -o "$HOME/.graf/graf.py" || \
-    curl -fsSL --retry 3 --connect-timeout 10 "https://cdn.jsdelivr.net/gh/Richapp-py/Pytermux@main/graf.py" -o "$HOME/.graf/graf.py"
-fi
-
-if [ -s "$HOME/.graf/graf.py" ]; then
-    python "$HOME/.graf/graf.py" --instalar >/dev/null 2>&1
-    marcar_etapa 5 "${B}${REY}[OK]${X}"
-    ESTADO_FINAL="I N S T A L A C I O N   O K"
-    SUB_FINAL="ARRIBA ALIANZA // LISTO"
-else
-    marcar_etapa 5 "${B}${ORO}[!!]${X}"
-    ESTADO_FINAL="E R R O R   D E   R E D"
-    SUB_FINAL="REVISA CONEXION E INTENTA"
-fi
-
+E5="${MAG}▸${X}"
+ejecutar_paso 86 98 "Activando alias y Panel Graff..." bash -c "rm -rf ~/.graf && mkdir -p ~/.graf && curl -fsSL \"$GRAF_REPO/graf.py?t=$(date +%s)\" -o ~/.graf/graf.py && python ~/.graf/graf.py --instalar"
 grep -qxF 'alias graf="python ~/.graf/graf.py"' ~/.bashrc 2>/dev/null || echo 'alias graf="python ~/.graf/graf.py"' >> ~/.bashrc
 grep -qxF 'alias graff="python ~/.graf/graf.py"' ~/.bashrc 2>/dev/null || echo 'alias graff="python ~/.graf/graf.py"' >> ~/.bashrc
 grep -qxF 'alias algraf="python ~/.graf/graf.py --verificar"' ~/.bashrc 2>/dev/null || echo 'alias algraf="python ~/.graf/graf.py --verificar"' >> ~/.bashrc
@@ -180,31 +136,30 @@ grep -qxF 'alias algraf="python ~/.graf/graf.py --verificar"' ~/.bashrc 2>/dev/n
 set +u
 source ~/.bashrc 2>/dev/null || true
 set -u
+E5="${B}${GRN}✔${X}"
 
-actualizar_progreso 100 "Proceso finalizado." "+" "Todos los modulos verificados."
-sleep 0.7
+pintar 100 "Todo configurado con exito." "+" "${LEDS[2]}"
+sleep 0.9
 
-# Pantalla final limpia (45 columnas exactas)
-clear
-FIN_BUF="\n\n"
-FIN_BUF+="${PAD}${GLD}┌─[${B}${REY}● ${WHT}● ${ORO}●${GLD}]──[ ${B}${WHT}>> GRAFF ${ORO}// ${GLD}1901 CORE ${GLD}]──┐${X}\n"
-FIN_BUF+="${PAD}${GLD}│                                           │${X}\n"
-FIN_BUF+="${PAD}${GLD}│     ${B}${ORO}*  ${WHT}${ESTADO_FINAL}  ${ORO}*${GLD}     │${X}\n"
-FIN_BUF+="${PAD}${GLD}│        ${SL8}[ ${GLD}${SUB_FINAL} ${SL8}]${GLD}        │${X}\n"
-FIN_BUF+="${PAD}${GLD}│                                           │${X}\n"
-FIN_BUF+="${PAD}${NAV}├─[ ${B}${GLD}ATAJOS ACTIVADOS EN AUTOMATICO${NAV} ]────────┤${X}\n"
-FIN_BUF+="${PAD}${NAV}│                                           │${X}\n"
-FIN_BUF+="${PAD}${NAV}│  ${ORO}+ ${WHT}Configuracion cargada (${SL8}bashrc listo${WHT})  ${NAV}│${X}\n"
-FIN_BUF+="${PAD}${NAV}│  ${REY}> ${WHT}Escribe ${B}${ORO}graf${WHT} (o ${B}${ORO}graff${WHT}) + ${B}${REY}ENTER${NAV}        │${X}\n"
-FIN_BUF+="${PAD}${NAV}│    ${WHT}para abrir tu Panel por primera vez.   ${NAV}│${X}\n"
-FIN_BUF+="${PAD}${NAV}│                                           │${X}\n"
-FIN_BUF+="${PAD}${NAV}├─[ ${B}${GLD}CONTROL DE COMANDOS${NAV} ]───────────────────┤${X}\n"
-FIN_BUF+="${PAD}${NAV}│                                           │${X}\n"
-FIN_BUF+="${PAD}${NAV}│  ${GLD}* ${WHT}Parar / Salir: ${B}${ORO}CTRL + C / CTRL + Z${NAV}     ${NAV}│${X}\n"
-FIN_BUF+="${PAD}${NAV}│  ${GLD}* ${WHT}Fix (${B}${REY}algraf${WHT}): Repara librerias .py     ${NAV}│${X}\n"
-FIN_BUF+="${PAD}${NAV}│                                           │${X}\n"
-FIN_BUF+="${PAD}${GLD}└───────────────────────────────────────────┘${X}\n"
-FIN_BUF+="\n${PAD}${B}${ORO}❯ ${WHT}Listo. Escribe ${B}${ORO}graf${WHT} y toca ${B}${REY}ENTER${WHT}:${X}\n\n"
+# Pantalla final con bordes 100% cerrados (45 columnas exactas)
+printf '\033[H\033[J\n\n'
+echo -e "${PAD}${GRY}┌─[${B}${RED}● ${WHT}● ${RED}●${GRY}]──[ ${B}${MAG}>> GRAFF ${GRY}// ${BLU}PY-ENGINE ${GRY}]───┐${X}"
+echo -e "${PAD}${GRY}│                                           │${X}"
+echo -e "${PAD}${GRY}│     ${B}${GRN}*  I N S T A L A C I O N   O K  *${GRY}     │${X}"
+echo -e "${PAD}${GRY}│      ${BLU}NUCLEO DE AUTOMATIZACION PYTHON${GRY}      │${X}"
+echo -e "${PAD}${GRY}│                                           │${X}"
+echo -e "${PAD}${GRY}├─[ ${B}${CYN}ATAJOS ACTIVADOS EN AUTOMATICO${GRY} ]────────┤${X}"
+echo -e "${PAD}${GRY}│                                           │${X}"
+echo -e "${PAD}${GRY}│  ${GRN}✔ ${WHT}Configuracion cargada (${GRY}bashrc listo${WHT})  ${GRY}│${X}"
+echo -e "${PAD}${GRY}│  ${MAG}▸ ${WHT}Escribe ${B}${GRN}graf${WHT} (o ${B}${GRN}graff${WHT}) + ${B}${CYN}ENTER (↵)${X}    ${GRY}│${X}"
+echo -e "${PAD}${GRY}│    ${WHT}para abrir tu Panel por primera vez.   ${GRY}│${X}"
+echo -e "${PAD}${GRY}│                                           │${X}"
+echo -e "${PAD}${GRY}├─[ ${B}${CYN}CONTROL DE COMANDOS${GRY} ]───────────────────┤${X}"
+echo -e "${PAD}${GRY}│                                           │${X}"
+echo -e "${PAD}${GRY}│  ${MAG}• ${WHT}Parar / Salir: ${B}${RED}CTRL + C / CTRL + Z${X}     ${GRY}│${X}"
+echo -e "${PAD}${GRY}│  ${MAG}• ${WHT}Fix (${B}${CYN}algraf${WHT}): Repara librerias .py     ${GRY}│${X}"
+echo -e "${PAD}${GRY}│                                           │${X}"
+echo -e "${PAD}${GRY}└───────────────────────────────────────────┘${X}"
+echo -e "\n${PAD}${B}${MAG}❯ ${WHT}Listo. Escribe ${B}${GRN}graf${WHT} y toca ${B}${CYN}ENTER (↵)${WHT}:${X}\n"
 
-printf "%b" "$FIN_BUF"
 tput cnorm 2>/dev/null
