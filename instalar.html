@@ -138,6 +138,13 @@
     font-size: 14px;
     color: var(--muted);
   }
+  .paso ol {
+    margin: 0 0 10px;
+    padding-left: 18px;
+    font-size: 13.5px;
+    color: var(--text);
+  }
+  .paso li { margin-bottom: 6px; }
   .destacado {
     background: var(--bg-deep);
     color: var(--cyan);
@@ -156,6 +163,15 @@
     font-weight: bold;
     font-family: ui-monospace, Consolas, monospace;
   }
+  .destacado-mint {
+    background: var(--bg-deep);
+    color: var(--mint);
+    border: 1px solid rgba(0, 255, 135, 0.35);
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-family: ui-monospace, Consolas, monospace;
+  }
 
   /* CAJAS DE COMANDOS VISIBLES */
   .cmd-box {
@@ -169,6 +185,10 @@
   .cmd-box.org-border {
     border-color: var(--orange);
     box-shadow: inset 0 0 14px rgba(255, 140, 0, 0.06);
+  }
+  .cmd-box.mint-border {
+    border-color: var(--mint);
+    box-shadow: inset 0 0 14px rgba(0, 255, 135, 0.06);
   }
   .cmd-label {
     display: block;
@@ -220,12 +240,12 @@
     color: #090a10;
     box-shadow: 0 4px 14px rgba(255, 140, 0, 0.3);
   }
-  .btn-purple {
-    background: var(--purple);
-    color: var(--white);
-    box-shadow: 0 4px 12px rgba(157, 78, 221, 0.3);
+  .btn-mint {
+    background: var(--mint);
+    color: #090a10;
+    box-shadow: 0 4px 14px rgba(0, 255, 135, 0.3);
   }
-  .btn-copiar.ok, .btn-orange.ok, .btn-purple.ok {
+  .btn-copiar.ok, .btn-orange.ok, .btn-mint.ok {
     background: #ffffff;
     color: #090a10;
   }
@@ -276,14 +296,14 @@
     letter-spacing: 0.6px;
   }
 
-  /* TARJETA PASO FINAL ESTILO TERMINAL DE INSTALAR.SH */
+  /* TARJETA CIERRE INSTALACIÓN */
   .alias-box {
     background: linear-gradient(145deg, #161724 0%, #0f1019 100%);
-    border: 2px solid var(--cyan);
+    border: 2px solid var(--mint);
     border-radius: 20px;
     padding: 18px;
     margin-bottom: 20px;
-    box-shadow: 0 8px 28px rgba(0,0,0,0.45), 0 0 18px rgba(0, 229, 255, 0.12);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.45), 0 0 18px rgba(0, 255, 135, 0.12);
   }
   .hud-terminal {
     font-family: ui-monospace, Consolas, monospace;
@@ -316,6 +336,20 @@
     font-weight: bold;
     font-size: 11.5px;
     margin-bottom: 4px;
+  }
+
+  .ruta-pill {
+    display: block;
+    background: var(--bg-deep);
+    border: 1px solid var(--purple);
+    color: var(--orange);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 12.5px;
+    font-weight: bold;
+    padding: 8px 12px;
+    border-radius: 10px;
+    margin-top: 8px;
+    text-align: center;
   }
 
   details {
@@ -374,7 +408,7 @@
     font-size: 15px;
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     .paso { grid-template-columns: 1fr; }
     figure { max-width: 350px; margin: auto; }
   }
@@ -466,7 +500,7 @@
     </figure>
   </section>
 
-  <!-- PASO FINAL: PANTALLA DE CIERRE REAL DE INSTALAR.SH -->
+  <!-- CIERRE: INSTALACIÓN CONCLUIDA -->
   <section class="alias-box">
     <div class="hud-terminal">
       <div class="hud-header">
@@ -491,21 +525,76 @@
       </div>
     </div>
 
-    <div class="cmd-box org-border">
-      <span class="cmd-label">1️⃣ SI NO ABRIÓ DIRECTO — EJECUTA ESTO + ENTER (↵)</span>
-      <textarea id="txt-source" rows="1" readonly style="color:var(--orange);">source ~/.bashrc</textarea>
-    </div>
-    <div class="botones" style="margin-bottom:12px;">
-      <button class="btn-orange" onclick="copiar('txt-source', this)">📋 1. Copiar source ~/.bashrc</button>
-    </div>
+    <p style="margin:0 0 10px; font-size:14px; color:var(--text);">
+      🎉 <strong>¡Concluyó la instalación!</strong> Los comandos ya quedaron activos automáticamente. Solo escribe <span class="destacado-mint">graf</span> o <span class="destacado-mint">graff</span> y presiona <strong>ENTER (↵)</strong>:
+    </p>
 
-    <div class="cmd-box">
-      <span class="cmd-label">2️⃣ ESCRIBE O COPIA + ENTER (↵) PARA ABRIR EL PANEL</span>
-      <textarea id="txt-graf" rows="1" readonly>graf</textarea>
+    <div class="cmd-box mint-border">
+      <span class="cmd-label">ESCRIBE O COPIA + ENTER (↵) PARA ABRIR TU PANEL</span>
+      <textarea id="txt-graf" rows="1" readonly style="color:var(--mint);">graf</textarea>
     </div>
     <div class="botones">
-      <button class="btn-copiar" onclick="copiar('txt-graf', this)">🚀 2. Copiar graf (o escribe graff)</button>
+      <button class="btn-mint" onclick="copiar('txt-graf', this)">🚀 Copiar graf (o escribe graff)</button>
     </div>
+  </section>
+
+  <!-- EJEMPLO PRÁCTICO: SOLO OPCIÓN 1 (MIS ARCHIVOS ANDROID) CON ILUSTRACIÓN VISUAL PASO A PASO -->
+  <section class="paso" style="border-color: var(--purple);">
+    <div>
+      <span class="badge" style="background:var(--purple);">EJEMPLO PRÁCTICO</span>
+      <h2>📂 ¿Cómo mover tus scripts (.py) desde "Mis Archivos"?</h2>
+      <p>Al terminar la instalación, se crearon automáticamente las carpetas <span class="destacado">Pytermux</span> y <span class="destacado-org">Files py</span> en el almacenamiento interno de tu celular. Haz esto:</p>
+      <ol>
+        <li>Abre la app <strong>Mis Archivos</strong> (o <strong>Files</strong>) de tu celular y entra a <strong>Descargas (Download)</strong>.</li>
+        <li>Mantén presionado tu archivo <span class="destacado">script.py</span> hasta seleccionarlo y toca en <strong>Mover</strong> (o <strong>Copiar</strong>).</li>
+        <li>Regresa a <strong>Almacenamiento interno</strong>, busca y abre la carpeta <span class="destacado">Pytermux</span> (o <span class="destacado-org">Files py</span>).</li>
+        <li>Toca abajo en <strong>Mover aquí</strong>. ¡Listo! Luego abre Termux y escribe <span class="destacado-mint">graf</span>.</li>
+      </ol>
+      <span class="ruta-pill">📱 Almacenamiento interno ➔ 📁 Pytermux ➔ 📄 script.py</span>
+    </div>
+
+    <figure data-zoom>
+      <svg viewBox="0 0 360 440" font-family="Segoe UI, sans-serif">
+        <rect width="360" height="440" rx="16" fill="#090a10" stroke="#2e324d" stroke-width="2"/>
+
+        <!-- PASO A: DESCARGAS -->
+        <rect x="18" y="18" width="324" height="106" rx="12" fill="#161724" stroke="#2e324d" stroke-width="1.5"/>
+        <text x="32" y="42" fill="#00e5ff" font-size="12" font-weight="bold">1️⃣ En "Mis Archivos" ➔ Descargas (Download)</text>
+        <rect x="32" y="54" width="296" height="54" rx="10" fill="#0f1019" stroke="#9d4edd" stroke-width="1.5"/>
+        <circle cx="54" cy="81" r="10" fill="#9d4edd"/>
+        <path d="M49 81 L53 85 L60 77" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <text x="74" y="77" fill="#ffffff" font-size="13.5" font-weight="bold" font-family="Consolas, monospace">mi_script.py</text>
+        <text x="74" y="95" fill="#94a3b8" font-size="11">Mantén presionado ➔ Toca "Mover"</text>
+
+        <!-- FLECHA BAJADA -->
+        <path d="M180 130 L180 156" stroke="#ff8c00" stroke-width="3" stroke-linecap="round"/>
+        <path d="M172 149 L180 158 L188 149" stroke="#ff8c00" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- PASO B: ALMACENAMIENTO INTERNO -->
+        <rect x="18" y="164" width="324" height="122" rx="12" fill="#161724" stroke="#2e324d" stroke-width="1.5"/>
+        <text x="32" y="188" fill="#ff8c00" font-size="12" font-weight="bold">2️⃣ Entra a "Almacenamiento interno"</text>
+        <rect x="32" y="200" width="142" height="72" rx="10" fill="#0f1019" stroke="#00e5ff" stroke-width="1.8"/>
+        <text x="103" y="228" fill="#00e5ff" font-size="20" text-anchor="middle">📁</text>
+        <text x="103" y="248" fill="#ffffff" font-size="12.5" font-weight="bold" text-anchor="middle">Pytermux</text>
+        <text x="103" y="263" fill="#00ff87" font-size="10" font-weight="bold" text-anchor="middle">Opción [01]</text>
+
+        <rect x="186" y="200" width="142" height="72" rx="10" fill="#0f1019" stroke="#ff8c00" stroke-width="1.5"/>
+        <text x="257" y="228" fill="#ff8c00" font-size="20" text-anchor="middle">📁</text>
+        <text x="257" y="248" fill="#ffffff" font-size="12.5" font-weight="bold" text-anchor="middle">Files py</text>
+        <text x="257" y="263" fill="#94a3b8" font-size="10" text-anchor="middle">Opción [02]</text>
+
+        <!-- FLECHA BAJADA -->
+        <path d="M180 292 L180 318" stroke="#00ff87" stroke-width="3" stroke-linecap="round"/>
+        <path d="M172 311 L180 320 L188 311" stroke="#00ff87" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- PASO C: MOVER AQUÍ -->
+        <rect x="18" y="326" width="324" height="96" rx="12" fill="#161724" stroke="#00ff87" stroke-width="1.5"/>
+        <text x="32" y="350" fill="#00ff87" font-size="12" font-weight="bold">3️⃣ Dentro de la carpeta, toca el botón:</text>
+        <rect x="65" y="364" width="230" height="42" rx="21" fill="#00ff87"/>
+        <text x="180" y="390" fill="#090a10" font-size="15" font-weight="900" text-anchor="middle">📥 Mover aquí</text>
+      </svg>
+      <figcaption>🔍 Guía visual · Toca para ampliar</figcaption>
+    </figure>
   </section>
 
   <h2 class="seccion-titulo">👀 ASÍ SE VERÁ TU PANEL DE CONTROL (Toca para ampliar)</h2>
@@ -594,7 +683,7 @@
     <h3>❌ No se instala la app Termux</h3>
     <p>Borra cualquier Termux viejo de Play Store y usa solo el enlace oficial de F-Droid del Paso 1.</p>
     <h3>❌ Escribo "graf" y no abre el menú</h3>
-    <p>Ejecuta <span class="destacado-org">source ~/.bashrc</span> y vuelve a escribir <span class="destacado">graf</span>.</p>
+    <p>Verifica que escribiste <span class="destacado-mint">graf</span> o <span class="destacado-mint">graff</span> en minúsculas; si aún no responde, escribe <span class="destacado">python ~/.graf/graf.py</span>.</p>
   </details>
 
 </main>
